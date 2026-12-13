@@ -1,0 +1,12 @@
+{
+  "name": "skillhub",
+  "displayName": "SkillHub",
+  "version": "1.0.0",
+  "description": "Unified local inventory and cheat-sheet workbench for Antigravity, Codex, and Claude plugins and skills.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Open the SkillHub skills & plugins dashboard",
+    "Show which skills and plugins are used in the current project",
+    "Check cross-client sync gaps and export a cheat sheet"
+  ]
+}

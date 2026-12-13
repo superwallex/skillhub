@@ -1,0 +1,19 @@
+{
+  "name": "skillhub",
+  "version": "1.0.0",
+  "description": "Unified local skills & plugins inventory and cheat-sheet dashboard across Antigravity, Codex, and Claude.",
+  "author": {
+    "name": "Rocky (@superwallex)",
+    "url": "https://github.com/superwallex/skillhub"
+  },
+  "homepage": "https://github.com/superwallex/skillhub",
+  "repository": "https://github.com/superwallex/skillhub",
+  "license": "MIT",
+  "skills": "./skills/",
+  "mcpServers": {
+    "skillhub": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/bundle/skillhub-mcp.mjs"]
+    }
+  }
+}

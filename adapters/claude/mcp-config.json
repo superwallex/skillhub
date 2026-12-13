@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "skillhub": {
+      "command": "node",
+      "args": ["__SKILLHUB_SERVER_PATH__"]
+    }
+  }
+}

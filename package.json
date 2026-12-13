@@ -1,0 +1,58 @@
+{
+  "name": "rocky-skillhub-mcp",
+  "version": "1.0.0",
+  "description": "Unified local skills & plugins inventory and cheat-sheet dashboard for Antigravity, Codex, and Claude.",
+  "license": "MIT",
+  "author": "Rocky (@superwallex)",
+  "homepage": "https://github.com/superwallex/skillhub",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/superwallex/skillhub.git"
+  },
+  "bugs": {
+    "url": "https://github.com/superwallex/skillhub/issues"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-app",
+    "skillhub",
+    "antigravity",
+    "codex",
+    "claude-code",
+    "claude-desktop",
+    "skills",
+    "plugins"
+  ],
+  "type": "module",
+  "bin": {
+    "rocky-skillhub-mcp": "./bundle/skillhub-mcp.mjs",
+    "skillhub-mcp": "./bundle/skillhub-mcp.mjs"
+  },
+  "files": [
+    "bundle/skillhub-mcp.mjs",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "lint": "tsc --noEmit && node --check shared/sanitize.mjs && node --check shared/parsers.mjs && node --check shared/cache.mjs && node --check shared/builtin-guides.mjs && node --check shared/scanner.mjs && node --check server/index.mjs && node --check adapters/install.mjs && node --check scripts/build-ui.mjs && node --check scripts/build-bundle.mjs && node --check scripts/build-mcpb.mjs",
+    "build:ui": "node scripts/build-ui.mjs",
+    "build:bundle": "node scripts/build-bundle.mjs",
+    "build:mcpb": "node scripts/build-mcpb.mjs",
+    "build": "npm run build:ui && npm run build:bundle",
+    "test": "node --test tests/*.test.mjs",
+    "start": "node server/index.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.20.0",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/ext-apps": "^1.0.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.8.0"
+  }
+}

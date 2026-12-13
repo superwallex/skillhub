@@ -1,0 +1,20 @@
+{
+  "name": "superwallex-skillhub",
+  "interface": {
+    "displayName": "SkillHub by Rocky"
+  },
+  "plugins": [
+    {
+      "name": "skillhub",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "NONE"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

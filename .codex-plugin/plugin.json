@@ -1,0 +1,43 @@
+{
+  "name": "skillhub",
+  "version": "1.0.0",
+  "description": "Unified local skills & plugins inventory and cheat-sheet dashboard for Antigravity, Codex, and Claude.",
+  "author": {
+    "name": "Rocky (@superwallex)",
+    "url": "https://github.com/superwallex/skillhub"
+  },
+  "homepage": "https://github.com/superwallex/skillhub",
+  "repository": "https://github.com/superwallex/skillhub",
+  "license": "MIT",
+  "keywords": [
+    "skillhub",
+    "skills",
+    "plugins",
+    "mcp",
+    "inventory",
+    "cheat-sheet"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.codex-plugin/mcp.json",
+  "interface": {
+    "displayName": "SkillHub",
+    "shortDescription": "Unified skills & plugins dashboard across 3 clients",
+    "longDescription": "Scan local Antigravity, shared (~/.agents/skills), Codex, and Claude skills and plugins read-only. Spot cross-client sync gaps, copy structured prompts, check project usage logs, and save personal notes locally.",
+    "developerName": "Rocky (@superwallex)",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Read"
+    ],
+    "websiteURL": "https://github.com/superwallex/skillhub",
+    "supportURL": "https://github.com/superwallex/skillhub/issues",
+    "defaultPrompt": [
+      "Open the SkillHub skills & plugins dashboard",
+      "Check cross-client sync gaps across Antigravity, Codex, and Claude",
+      "Show which skills and plugins are used in the current project"
+    ],
+    "brandColor": "#2563EB",
+    "composerIcon": "./assets/logo.svg",
+    "logo": "./assets/logo.svg"
+  }
+}

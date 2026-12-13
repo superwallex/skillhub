@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkillHub · 技能与插件看板</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .omni-app {
+      background-color: #EDF1F7;
+      color: #0F172A;
+      height: 100vh;
+      overflow: hidden;
+      font-family: "Segoe UI Variable Text", "Segoe UI", "Noto Sans CJK SC", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+      font-size: 13px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .omni-sidebar {
+      background-color: #FFFFFF;
+      border-right: 1px solid #D0D8E5;
+    }
+
+    .omni-main-shell {
+      background-color: #F6F8FB;
+      border: 1px solid #D0D8E5;
+      border-radius: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    }
+
+    .omni-card {
+      background-color: #FFFFFF;
+      border: 1px solid #D5DFEC;
+      border-radius: 11px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .omni-card:hover {
+      border-color: #B6C6DC;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    .omni-card[data-selected="true"] {
+      border: 1.8px solid #2563EB;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.10);
+    }
+
+    .omni-nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #475569;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-align: left;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .omni-nav-item:hover {
+      background-color: #F1F5F9;
+      color: #0F172A;
+    }
+
+    .omni-nav-item[data-active="true"] {
+      background-color: #FFFFFF;
+      color: #0F172A;
+      font-weight: 600;
+      border-color: #D5DFEC;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+    }
+
+    .omni-pill {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #475569;
+      background-color: #FFFFFF;
+      border: 1px solid #D5DFEC;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.12s ease;
+    }
+
+    .omni-pill:hover {
+      background-color: #EEF3FA;
+      color: #0F172A;
+    }
+
+    .omni-pill[data-active="true"] {
+      background-color: #EFF6FF;
+      color: #2563EB;
+      border-color: #93C5FD;
+      font-weight: 600;
+    }
+
+    .omni-btn {
+      background-color: #FFFFFF;
+      color: #0F172A;
+      border: 1px solid #D5DFEC;
+      border-radius: 7px;
+      padding: 5px 12px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .omni-btn:hover {
+      background-color: #F1F5F9;
+      border-color: #94A3B8;
+    }
+
+    .omni-btn-blue {
+      background-color: #5B9BF3;
+      color: #FFFFFF;
+      border: 1px solid #4A8BE6;
+      border-radius: 7px;
+      padding: 5px 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 0.12s ease;
+    }
+
+    .omni-btn-blue:hover {
+      background-color: #3B82F6;
+    }
+
+    .omni-btn-green {
+      background-color: #10B981;
+      color: #FFFFFF;
+      border: 1px solid #059669;
+      border-radius: 7px;
+      padding: 4px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background-color 0.12s ease;
+    }
+
+    .omni-btn-green:hover {
+      background-color: #059669;
+    }
+
+    .omni-badge-teal {
+      background-color: #E6F7F2;
+      color: #0F766E;
+      border: 1px solid #BFECE0;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .omni-badge-amber {
+      background-color: #FEF5E7;
+      color: #B45309;
+      border: 1px solid #F7DCA8;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .omni-scroll::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    .omni-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .omni-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 999px;
+    }
+    .omni-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.6);
+    }
+
+    .mono {
+      font-family: "Cascadia Mono", Consolas, ui-monospace, monospace;
+    }
+
+    .detail-tab {
+      padding: 8px 2px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #64748B;
+      cursor: pointer;
+      position: relative;
+      white-space: nowrap;
+    }
+    .detail-tab:hover { color: #0F172A; }
+    .detail-tab[data-active="true"] {
+      color: #2563EB;
+      font-weight: 600;
+    }
+    .detail-tab[data-active="true"]::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: #2563EB;
+    }
+  </style>
+</head>
+<body class="m-0 p-0">
+  <div class="omni-app flex flex-col">
+    <div class="flex-1 flex min-h-0">
+      <aside class="omni-sidebar w-[212px] shrink-0 flex flex-col justify-between p-3 select-none">
+        <div class="space-y-4 overflow-y-auto omni-scroll">
+          <div class="flex items-center justify-between px-1 pt-0.5">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-lg bg-[#2563EB] text-white flex items-center justify-center shadow-sm">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+              </div>
+              <span class="text-[15px] font-bold tracking-tight text-[#0F172A]">SkillHub</span>
+            </div>
+            <span class="text-[#64748B]">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+            </span>
+          </div>
+
+          <div>
+            <div class="px-2 mb-1.5 text-[11.5px] font-semibold text-[#64748B]">能力分类</div>
+            <div id="navCategoryList" class="space-y-0.5"></div>
+          </div>
+
+          <div>
+            <div class="px-2 mb-1.5 text-[11.5px] font-semibold text-[#64748B]">客户端环境</div>
+            <div id="navClientList" class="space-y-0.5"></div>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-[#E2E8F0] px-1 flex items-center gap-2 text-xs text-[#475569]">
+          <span class="w-6 h-6 rounded-full bg-[#0F172A] text-white text-[11px] font-bold flex items-center justify-center shrink-0">L</span>
+          <div class="min-w-0">
+            <div class="font-medium text-[#0F172A] truncate">三端本地同步中</div>
+            <div class="text-[11px] text-[#64748B]">AGY · Codex · Claude</div>
+          </div>
+        </div>
+      </aside>
+
+      <div class="flex-1 min-w-0 p-2.5 flex flex-col">
+        <div class="omni-main-shell flex-1 min-h-0 flex flex-col overflow-hidden">
+          <header class="px-5 py-3 border-b border-[#D0D8E5] bg-[#FFFFFF]/70 flex items-center justify-between gap-3 flex-wrap shrink-0">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <button type="button" id="backToListBtn" class="hidden omni-btn py-1 px-2.5">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
+                返回列表
+              </button>
+              <h1 id="headerTitle" class="text-[15px] font-semibold text-[#0F172A] m-0 truncate">插件与技能总览</h1>
+              <span class="inline-flex items-center gap-1.5 text-xs px-2 py-0.5 rounded-full border border-[#D5DFEC] bg-white text-[#475569]">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>
+                <span id="headerBadgeText">8 项已索引</span>
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap">
+              <div class="relative" id="projectPickerWrap">
+                <button type="button" id="projectPickerBtn" class="omni-btn">
+                  <span class="text-[#64748B]">项目：</span>
+                  <span id="projectPickerText" class="font-semibold text-[#0F172A]">全部项目 (11)</span>
+                  <svg class="text-[#64748B]" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div id="projectDropdown" class="hidden absolute right-0 mt-1.5 w-60 omni-card p-2 z-50">
+                  <input
+                    id="projectSearchInput"
+                    type="text"
+                    placeholder="搜索项目名..."
+                    class="w-full rounded-md border border-[#C4D0E0] bg-[#F8FAFD] px-2.5 py-1.5 text-xs text-[#0F172A] placeholder:text-[#64748B] focus:outline-none focus:border-[#2563EB] mb-1.5"
+                  />
+                  <div id="projectDropdownList" class="max-h-56 overflow-y-auto omni-scroll space-y-0.5"></div>
+                </div>
+              </div>
+
+              <button type="button" id="refreshBtn" class="omni-btn-blue">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+                刷新扫描
+              </button>
+              <button type="button" id="syncCheckBtn" class="omni-btn">跨端缺口</button>
+              <button type="button" id="copyGuideBtn" class="omni-btn">导出速查</button>
+            </div>
+          </header>
+
+          <div id="workspaceScroll" class="flex-1 min-h-0 overflow-y-auto omni-scroll px-5 py-4"></div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="h-[26px] px-3.5 bg-white border-t border-[#D0D8E5] flex items-center justify-between text-[11.5px] text-[#64748B] shrink-0">
+      <div class="flex items-center gap-2 truncate">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>
+        <span id="footerLeft">已就绪 · 8 项技能与插件</span>
+      </div>
+      <div class="truncate">
+        本地目录：~/.gemini/config/plugins · ~/.agents/skills · ~/.codex · ~/.claude
+      </div>
+      <div id="footerRight" class="mono">AGY 7 · Codex 3 · Claude 3</div>
+    </footer>
+  </div>
+
+  <div id="toast" class="fixed bottom-9 left-1/2 -translate-x-1/2 rounded-full bg-[#0F172A] text-white px-4 py-1.5 text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-150 z-50">
+    已复制到剪贴板
+  </div>
+
+  <script>
+    const PROJECTS = [
+      { id: "all", name: "全部项目" },
+      { id: "acme-web", name: "acme-web" },
+      { id: "erp-core", name: "erp-core" },
+      { id: "studio-video", name: "studio-video" },
+      { id: "desktop-hub", name: "desktop-hub" },
+      { id: "shop-app", name: "shop-app" },
+      { id: "geo-tracker", name: "geo-tracker" },
+      { id: "alert-bot", name: "alert-bot" },
+      { id: "media-kit", name: "media-kit" },
+      { id: "agent-runner", name: "agent-runner" },
+      { id: "docs-site", name: "docs-site" },
+      { id: "pay-sdk", name: "pay-sdk" }
+    ];
+
+    const NAV_CATEGORIES = [
+      { id: "all", label: "全部资产" },
+      { id: "design_review", label: "方案设计与评审" },
+      { id: "workspace_ops", label: "项目与效率看板" },
+      { id: "media_content", label: "视频与社媒创作" },
+      { id: "ui_debug", label: "界面与页面调试" }
+    ];
+
+    const NAV_CLIENTS = [
+      { id: "all", label: "全部客户端" },
+      { id: "antigravity", label: "Antigravity" },
+      { id: "codex", label: "Codex" },
+      { id: "claude", label: "Claude" },
+      { id: "shared", label: "三端共享" }
+    ];
+
+    const ASSETS = [
+      {
+        id: "egm",
+        category: "design_review",
+        kind: "plugin",
+        kindLabel: "插件包",
+        name: "Elephant-Goldfish Model (EGM)",
+        slug: "google/elephant-goldfish-model · 7 技能 · 10 评审角色",
+        metaLeft: "插件 · v0.1.1",
+        metaRight: "4 个项目在用",
+        badgeText: "AGY 已启用",
+        badgeType: "amber",
+        summary: "主助手带着完整上下文写方案，再派零历史记忆的独立子智能体评审团查漏洞、查代码与文档漂移。",
+        quickCmd: "用 EGM 检查当前项目文档漂移",
+        repoUrl: "https://github.com/google/elephant-goldfish-model",
+        localPath: "~/.gemini/config/plugins/egm/",
+        clients: [
+          { key: "antigravity", name: "Antigravity", ok: true, label: "已启用 v0.1.1" },
+          { key: "codex", name: "Codex", ok: false, label: "未安装" },
+          { key: "claude", name: "Claude", ok: false, label: "未安装" }
+        ],
+        shared: false,
+        installCmd: "codex plugin marketplace add google/elephant-goldfish-model && codex plugin add egm@egm",
+        principleTitle: "核心原理：象与金鱼的分工",
+        principleSummary: "Elephant（大象 / 主会话）保留全部业务决策与项目背景；Goldfish（金鱼 / 独立子智能体）零上下文审文档与源码，避免自己审自己造成的盲区。",
+        skillGroups: [
+          {
+            title: "1. 新功能从零梳理到落地（主流程）",
+            items: [
+              { title: "头脑风暴", code: "egm-brainstorm", cmd: "/egm:egm-brainstorm <需求描述>", desc: "先对齐边界与方案取舍，再派多视角 Goldfish 挑刺，沉淀 concepts_brief.md。" },
+              { title: "起草设计文档", code: "egm-draft", cmd: "/egm:egm-draft", desc: "按章节逐段起草技术方案 design_draft.md，每写完一章停下来确认。" },
+              { title: "多视角设计评审", code: "egm-review", cmd: "/egm:egm-review docs/designs/xxx.md", desc: "调度架构、极简、实现细节、可执行就绪度、可读性等 10 个独立角色集中找茬。" },
+              { title: "消化评审意见", code: "egm-resolve", cmd: "/egm:egm-resolve", desc: "逐条过评审意见，拍板改什么、放行什么，定稿后再写代码。" }
+            ]
+          },
+          {
+            title: "2. 针对已有项目的常用工具",
+            items: [
+              { title: "检查文档与代码漂移", code: "egm-drift-report", cmd: "用 EGM 检查当前项目文档漂移", desc: "比对仓库文档与当前源码，列出代码已改但说明文档未同步的漂移清单。" },
+              { title: "补全代码库目录文档", code: "egm-bootstrap", cmd: "/egm:egm-bootstrap", desc: "按目录递归扫描现有项目，自动生成或更新子模块说明文档。" },
+              { title: "通用文档评审循环", code: "egm-review-loop", cmd: "/egm:egm-review-loop", desc: "针对规范、制度或普通文档，自选评审角色和标准跑多轮评审。" }
+            ]
+          }
+        ],
+        tips: [
+          "如果桌面端敲斜杠命令未直接触发，用大白话说「用 EGM 检查 docs/ 下的文档漂移」最稳。",
+          "平时评审顺手附上「按 P1/P2/P3 分级，P3 直接放行，最多复审 2 轮」，避免被细枝末节拖慢进度。",
+          "在项目 AGENTS.md 中加上 EGM artifact directory: .dev/docs 可与 Codex 共用输出目录。"
+        ],
+        projects: {
+          "acme-web": { date: "2026-12-09", detail: "运行漂移检查 4 次，对齐打包脚本、部署变量与商店提审清单", session: "cf6f94fa" },
+          "erp-core": { date: "2026-12-06", detail: "工作包技术设计文档多轮独立评审", session: "erp-wp02" },
+          "desktop-hub": { date: "2026-11-28", detail: "初版架构方案审查", session: "hub-01" },
+          "agent-runner": { date: "2026-11-22", detail: "中台架构规范核对", session: "ar-03" }
+        },
+        note: "纯单行 Bug 修复无需动用 EGM。"
+      },
+      {
+        id: "project-progress",
+        category: "workspace_ops",
+        kind: "plugin",
+        kindLabel: "插件包",
+        name: "项目进度 (project-progress)",
+        slug: "local/project-progress · 全局 + 右侧栏看板",
+        metaLeft: "插件 · v1.1.0",
+        metaRight: "5 个项目在用",
+        badgeText: "AGY 专属",
+        badgeType: "teal",
+        summary: "汇总所有本地仓库的工作包与子包总进度，实时联动 Git main 提交与中台任务状态，点一下直跳开发会话。",
+        quickCmd: "打开项目进度右侧栏面板",
+        localPath: "~/.gemini/config/plugins/project-progress/",
+        clients: [
+          { key: "antigravity", name: "Antigravity", ok: true, label: "已启用 v1.1.0" },
+          { key: "codex", name: "Codex", ok: false, label: "仅 Antigravity" },
+          { key: "claude", name: "Claude", ok: false, label: "仅 Antigravity" }
+        ],
+        shared: false,
+        principleTitle: "核心用途与联动逻辑",
+        principleSummary: "解析各工作区项目总进度一览表，将 P1/P2 阶段交付进度、Git 主干状态和中台后台任务偏差合一展示，并关联历史会话支持直接跳转。",
+        skillGroups: [
+          {
+            title: "主要使用入口",
+            items: [
+              { title: "打开全屏或右侧栏看板", code: "open_project_progress", cmd: "打开项目进度右侧栏面板", desc: "按工作包与子包缩进展示进度，随时在右侧边栏切换项目。" },
+              { title: "核对过审待合条目", code: "进度对账", cmd: "核对哪些工作包已过审待合入 main", desc: "筛出已过审未合入的交付项，并标出与中台状态有差异的工作包。" }
+            ]
+          }
+        ],
+        tips: [
+          "仓库内需存在 docs/00-项目管理/项目总进度一览表.md，或在 ~/.agent-autoloop/devloop/projects.json 中登记。"
+        ],
+        projects: {
+          "erp-core": { date: "2026-12-11", detail: "主对接项目，持续追踪 43 项工作包与子包", session: "erp-prog" },
+          "studio-video": { date: "2026-12-08", detail: "同步视频研发子包进展", session: "sv-04" },
+          "acme-web": { date: "2026-12-10", detail: "已纳入顶部项目清单", session: "cf6f94fa" },
+          "desktop-hub": { date: "2026-12-07", detail: "已纳入顶部项目清单", session: "hub-01" },
+          "shop-app": { date: "2026-12-04", detail: "已纳入顶部项目清单", session: "shop-02" }
+        },
+        note: "常驻右侧边栏使用效率最高。"
+      },
+      {
+        id: "xiaoma-director",
+        category: "media_content",
+        kind: "skill",
+        kindLabel: "独立技能",
+        name: "编导分镜与出片 (xiaoma-director)",
+        slug: "~/.agents/skills/xiaoma-director · 17 类片种",
+        metaLeft: "技能 · 三端共享",
+        metaRight: "2 个项目在用",
+        badgeText: "三端通用",
+        badgeType: "teal",
+        summary: "根据片种写出包含时间码、景别运镜、旁白字幕的完整分镜脚本，强制经节奏审片后出图并导出单页 HTML。",
+        quickCmd: "用 xiaoma-director 策划一条 45 秒产品宣传片并出分镜表",
+        localPath: "~/.agents/skills/xiaoma-director/",
+        clients: [
+          { key: "antigravity", name: "Antigravity", ok: true, label: "已启用（共享）" },
+          { key: "codex", name: "Codex", ok: true, label: "已启用（共享）" },
+          { key: "claude", name: "Claude", ok: true, label: "已启用（共享）" }
+        ],
+        shared: true,
+        principleTitle: "工作流程",
+        principleSummary: "判定片种后按结构与节奏写专业分镜表；出图前先跑节奏机检和独立导演审片，防止分镜拖沓或空镜过多，最后渲染成可发送的 HTML 分镜板。",
+        skillGroups: [
+          {
+            title: "常用指令",
+            items: [
+              { title: "策划与出分镜表", code: "分镜策划", cmd: "用 xiaoma-director 策划一条 45 秒产品宣传片并出分镜表", desc: "支持 TVC、品牌宣传片、竖屏短剧、教程、MG 动画等 17 类片种。" },
+              { title: "导演节奏审片与出图", code: "审片渲染", cmd: "过一遍当前分镜节奏并导出可发送的单文件 HTML 分镜板", desc: "生成每一镜分镜图；如配视频模型可逐镜生成片段并做七维质检。" }
+            ]
+          }
+        ],
+        tips: [
+          "只想要单张 3×3 九宫格分镜提示词时改用 ai-storyboard。",
+          "放在 ~/.agents/skills/ 目录，Antigravity、Codex、Claude 三端通用。"
+        ],
+        projects: {
+          "studio-video": { date: "2026-12-10", detail: "调用 6 次，用于短片分镜审片与出片质检", session: "sv-vid" },
+          "acme-web": { date: "2026-12-05", detail: "调用 2 次，制作扩展介绍视频分镜", session: "aw-promo" }
+        },
+        note: ""
+      },
+      {
+        id: "quota-dashboard",
+        category: "workspace_ops",
+        kind: "plugin",
+        kindLabel: "插件包",
+        name: "额度与流量看板 (quota-dashboard)",
+        slug: "local/quota-dashboard · Token 诊断与周报",
+        metaLeft: "插件 · v1.0.0",
+        metaRight: "全局消耗统计",
+        badgeText: "AGY 专属",
+        badgeType: "teal",
+        summary: "统计本周与上周同期消耗、5 小时窗口强度、各模型和子智能体渠道拆解，精准排查最耗额度的会话。",
+        quickCmd: "打开全局额度与流量看板",
+        localPath: "~/.gemini/config/plugins/quota-dashboard/",
+        clients: [
+          { key: "antigravity", name: "Antigravity", ok: true, label: "已启用 v1.0.0" },
+          { key: "codex", name: "Codex", ok: false, label: "仅 Antigravity" },
+          { key: "claude", name: "Claude", ok: false, label: "仅 Antigravity" }
+        ],
+        shared: false,
+        principleTitle: "核心用途",
+        principleSummary: "按步骤级时间戳统计多维度额度消耗趋势与缓存命中率，方便定位推理链膨胀和错用重型模型的子任务。",
+        skillGroups: [
+          {
+            title: "主要入口",
+            items: [
+              { title: "打开全局看板", code: "open_quota_dashboard", cmd: "打开全局额度与流量看板", desc: "支持左侧全屏与右侧栏简版，按周/日/项目查看消耗。" },
+              { title: "导出消耗周报", code: "export_quota_report", cmd: "导出本周 AI 额度消耗周报", desc: "生成 Markdown 周报用于每周预算盘点。" }
+            ]
+          }
+        ],
+        tips: ["定期查看渠道拆解，常规编码/构建子智能体尽量走 flash 档模型。"],
+        projects: {
+          "acme-web": { date: "2026-12-12", detail: "统计工作区 Token 与渠道消耗", session: "quota-01" },
+          "erp-core": { date: "2026-12-12", detail: "统计工作区 Token 与渠道消耗", session: "quota-01" }
+        },
+        note: ""
+      },
+      {
+        id: "social-writing",
+        category: "media_content",
+        kind: "skill",
+        kindLabel: "独立技能",
+        name: "社媒内容写作 (social-writing)",
+        slug: "~/.agents/skills/social-writing · X / 小红书 / 公众号",
+        metaLeft: "技能 · 三端共享",
+        metaRight: "1 个项目在用",
+        badgeText: "三端通用",
+        badgeType: "teal",
+        summary: "将开发日志或长文改写为高传播 X Thread、小红书笔记或公众号文章，写后自动过 5 项质检与去 AI 味清单。",
+        quickCmd: "用 social-writing 把本次版本更新改写成英文 X Thread",
+        localPath: "~/.agents/skills/social-writing/",
+        clients: [
+          { key: "antigravity", name: "Antigravity", ok: true, label: "已启用（共享）" },
+          { key: "codex", name: "Codex", ok: true, label: "已启用（共享）" },
+          { key: "claude", name: "Claude", ok: true, label: "已启用（共享）" }
+        ],
+        shared: true,
+        principleTitle: "写作与质检机制",
+        principleSummary: "先定叙事主线，按平台调性成稿后再跑去 AI 味和 5 项质检，支持自动读取项目级 marketing-context.md。",
+        skillGroups: [
+          {
+            title: "常用指令",
+            items: [
+              { title: "开发日志转多平台内容", code: "宣发改写", cmd: "用 social-writing 把本次产品更新改成英文 X Thread 和中文小红书笔记", desc: "自动调整开头钩子与口语节奏，剔除空洞模板句。" },
+              { title: "草稿润色去 AI 味", code: "润色 Review", cmd: "审一遍这段产品文案草稿，去掉机械翻译腔和空泛形容词", desc: "保留真实细节与产品价值点。" }
+            ]
+          }
+        ],
+        tips: ["仅用于对外营销与社媒传播，内部研发文档禁止使用。"],
+        projects: {
+          "acme-web": { date: "2026-12-10", detail: "起草海外版本上线宣发文案", session: "aw-mkt" }
+        },
+        note: ""
+      },
+      {
+        id: "ui-ux-pro-max",
+        category: "ui_debug",
+        kind: "skill",
+        kindLabel: "独立技能",
+        name: "界面视觉系统库 (ui-ux-pro-max)",
+        slug: "~/.gemini/config/skills/ui-ux-pro-max · 配色与 UX 库",
+        metaLeft: "技能 · 私有目录",
+        metaRight: "2 个项目在用",
+        badgeText: "Codex 未共享",
+        badgeType: "amber",
+        summary: "内置 80 套视觉风格、192 套产品配色与 120 条 UX 指南，先查设计系统再写界面代码。",
+        quickCmd: "结合 ui-ux-pro-max 为当前页面制定配色与字号规范",
+        localPath: "~/.gemini/config/skills/ui-ux-pro-max/",
+        clients: [
+          { key: "antigravity", name: "Antigravity", ok: true, label: "已启用" },
+          { key: "codex", name: "Codex", ok: false, label: "未共享" },
+          { key: "claude", name: "Claude", ok: true, label: "另有同类插件" }
+        ],
+        shared: false,
+        installCmd: "移动至 ~/.agents/skills/ui-ux-pro-max/ 即可让 Codex 共用",
+        principleTitle: "本地设计知识库",
+        principleSummary: "按产品类型检索配色、字体搭配、组件规范及对比度清单，避免页面做成千篇一律的 AI 默认渐变风。",
+        skillGroups: [
+          {
+            title: "典型调用",
+            items: [
+              { title: "建立设计系统", code: "--design-system", cmd: "结合 ui-ux-pro-max 为当前看板制定配色、字号层级与间距规范", desc: "先输出设计令牌和风格约束，再写前端样式。" },
+              { title: "交互与对比度审计", code: "UX 审计", cmd: "对照 ui-ux-pro-max 清单排查当前界面的视觉噪音与对比度问题", desc: "核查字体对比度、交互目标与一致性。" }
+            ]
+          }
+        ],
+        tips: ["移动至 ~/.agents/skills/ 后可自动同时供 Antigravity 与 Codex 使用。"],
+        projects: {
+          "acme-web": { date: "2026-12-08", detail: "多语言弹窗与后台样式规范参考", session: "aw-ui" },
+          "erp-core": { date: "2026-12-03", detail: "工作台页面规范参考", session: "erp-ui" }
+        },
+        note: ""
+      },
+      {
+        id: "chrome-devtools",
+        category: "ui_debug",
+        kind: "plugin",
+        kindLabel: "插件包",
+        name: "浏览器调试工具集 (chrome-devtools)",
+        slug: "chrome-devtools-plugin · 4 个专项调试技能",
+        metaLeft: "插件 · Chrome MCP",
+        metaRight: "1 个项目在用",
+        badgeText: "AGY 已启用",
+        badgeType: "teal",
+        summary: "接入 Chrome DevTools 诊断页面 Cookie 登录态失效、首屏加载速度（LCP）、内存泄漏与无障碍问题。",
+        quickCmd: "用 cookie-debugging 排查当前页面的登录回跳与 Cookie 问题",
+        localPath: "~/.gemini/config/plugins/chrome-devtools-plugin/",
+        clients: [
+          { key: "antigravity", name: "Antigravity", ok: true, label: "已启用" },
+          { key: "codex", name: "Codex", ok: true, label: "内置 browser 插件" },
+          { key: "claude", name: "Claude", ok: false, label: "未启用" }
+        ],
+        shared: false,
+        principleTitle: "适用场景",
+        principleSummary: "当静态代码看不出原因的运行时问题出现时（例如 401/403 循环跳转、首屏卡顿、内存持续上涨），直接连真实浏览器抓取运行时数据。",
+        skillGroups: [
+          {
+            title: "4 个专项调试技能",
+            items: [
+              { title: "Cookie 与登录态排错", code: "cookie-debugging", cmd: "用 cookie-debugging 排查登录回跳后的会话丢失与 401 问题", desc: "检查 Set-Cookie、SameSite 与跨域认证头。" },
+              { title: "首屏加载速度优化", code: "debug-optimize-lcp", cmd: "用 debug-optimize-lcp 分析这个页面首屏渲染慢的原因", desc: "定位阻塞渲染的资源与脚本。" },
+              { title: "内存泄漏排查", code: "memory-leak-debugging", cmd: "用 memory-leak-debugging 比对堆快照排查页面内存增长", desc: "排查长时间运行页面的内存占用。" },
+              { title: "无障碍与焦点检查", code: "a11y-debugging", cmd: "用 a11y-debugging 检查页面键盘导航与对比度", desc: "核查语义标签与表单可达性。" }
+            ]
+          }
+        ],
+        tips: [],
+        projects: {
+          "acme-web": { date: "2026-12-09", detail: "核查扩展与官网登录回跳 Cookie 状态", session: "aw-auth" }
+        },
+        note: ""
+      },
+      {
+        id: "claude-frontend-design",
+        category: "ui_debug",
+        kind: "plugin",
+        kindLabel: "插件包",
+        name: "frontend-design (Claude 官方)",
+        slug: "frontend-design@claude-plugins-official",
+        metaLeft: "插件 · Claude Code",
+        metaRight: "1 个项目在用",
+        badgeText: "Claude 已启用",
+        badgeType: "teal",
+        summary: "在 Claude Code 与桌面端构建新页面或重构样式时提供审美方向与字体排版约束。",
+        quickCmd: "用 frontend-design 重构这个页面的排版与配色",
+        localPath: "~/.claude/settings.json",
+        clients: [
+          { key: "antigravity", name: "Antigravity", ok: true, label: "另有同名技能" },
+          { key: "codex", name: "Codex", ok: false, label: "未安装" },
+          { key: "claude", name: "Claude", ok: true, label: "已在配置中启用" }
+        ],
+        shared: false,
+        principleTitle: "插件用途",
+        principleSummary: "针对 Claude 环境提供的视觉设计指导插件，用于统一页面字体、色彩体系与布局层次。",
+        skillGroups: [
+          {
+            title: "调用方式",
+            items: [
+              { title: "在 Claude 内重构界面", code: "frontend-design", cmd: "用 frontend-design 参考当前桌面工作台风格重构页面", desc: "适合在 Claude 会话中新建界面原型。" }
+            ]
+          }
+        ],
+        tips: [],
+        projects: {
+          "shop-app": { date: "2026-11-29", detail: "在 Claude Code 设置中启用", session: "claude-shop" }
+        },
+        note: ""
+      }
+    ];
+
+    const state = {
+      navCategory: "all",
+      navClient: "all",
+      projectId: "all",
+      kindPill: "all",
+      search: "",
+      selectedId: "egm",
+      viewMode: "grid",
+      detailTab: "guide",
+      dropdownOpen: false,
+      projectSearch: ""
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.remove("opacity-0");
+      t.classList.add("opacity-100");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        t.classList.remove("opacity-100");
+        t.classList.add("opacity-0");
+      }, 1700);
+    }
+
+    function copyText(text, msg = "已复制到剪贴板") {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      showToast(msg);
+    }
+
+    function matchesAsset(item) {
+      if (state.navCategory !== "all" && item.category !== state.navCategory) return false;
+      if (state.navClient === "shared") {
+        if (!item.shared) return false;
+      } else if (state.navClient !== "all") {
+        const c = item.clients.find((x) => x.key === state.navClient);
+        if (!c || !c.ok) return false;
+      }
+      if (state.projectId !== "all" && !item.projects[state.projectId]) return false;
+      if (state.kindPill === "plugin" && item.kind !== "plugin") return false;
+      if (state.kindPill === "skill" && item.kind !== "skill") return false;
+      if (state.kindPill === "gap" && item.badgeType !== "amber") return false;
+      if (state.search.trim()) {
+        const q = state.search.trim().toLowerCase();
+        if (!JSON.stringify(item).toLowerCase().includes(q)) return false;
+      }
+      return true;
+    }
+
+    function renderSidebar() {
+      $("navCategoryList").innerHTML = NAV_CATEGORIES.map((cat) => {
+        const active = state.navCategory === cat.id;
+        return `
+          <button type="button" data-nav-cat="${cat.id}" data-active="${active}" class="omni-nav-item">
+            <span class="flex items-center gap-2 min-w-0">
+              <svg class="${active ? "text-[#2563EB]" : "text-[#64748B]"}" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+              <span class="truncate">${cat.label}</span>
+            </span>
+          </button>
+        `;
+      }).join("");
+
+      $("navClientList").innerHTML = NAV_CLIENTS.map((cli) => {
+        const active = state.navClient === cli.id;
+        return `
+          <button type="button" data-nav-cli="${cli.id}" data-active="${active}" class="omni-nav-item">
+            <span class="flex items-center gap-2 min-w-0">
+              <svg class="${active ? "text-[#2563EB]" : "text-[#64748B]"}" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></svg>
+              <span class="truncate">${cli.label}</span>
+            </span>
+          </button>
+        `;
+      }).join("");
+
+      document.querySelectorAll("[data-nav-cat]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.navCategory = btn.dataset.navCat;
+          state.viewMode = "grid";
+          render();
+        });
+      });
+
+      document.querySelectorAll("[data-nav-cli]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.navClient = btn.dataset.navCli;
+          state.viewMode = "grid";
+          render();
+        });
+      });
+    }
+
+    function renderProjectPicker() {
+      const current = PROJECTS.find((p) => p.id === state.projectId) || PROJECTS[0];
+      $("projectPickerText").textContent = current.id === "all"
+        ? `全部项目 (${PROJECTS.length - 1})`
+        : current.name;
+
+      const q = state.projectSearch.trim().toLowerCase();
+      const list = PROJECTS.filter((p) => p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q));
+      $("projectDropdownList").innerHTML = list.map((p) => {
+        const cnt = p.id === "all" ? ASSETS.length : ASSETS.filter((a) => a.projects[p.id]).length;
+        const active = p.id === state.projectId;
+        return `
+          <button type="button" data-pick-proj="${p.id}" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs cursor-pointer ${active ? "bg-[#EFF6FF] text-[#2563EB] font-semibold" : "text-[#475569] hover:bg-[#F1F5F9]"}">
+            <span class="truncate">${p.name}</span>
+            <span class="text-[#64748B]">${cnt}</span>
+          </button>
+        `;
+      }).join("") || `<div class="py-3 text-center text-xs text-[#64748B]">无匹配项目</div>`;
+
+      document.querySelectorAll("[data-pick-proj]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.projectId = btn.dataset.pickProj;
+          state.dropdownOpen = false;
+          $("projectDropdown").classList.add("hidden");
+          render();
+        });
+      });
+    }
+
+    function renderGridWorkspace() {
+      const visible = ASSETS.filter(matchesAsset);
+      if (!visible.some((a) => a.id === state.selectedId) && visible.length > 0) {
+        state.selectedId = visible[0].id;
+      }
+      const selectedItem = ASSETS.find((a) => a.id === state.selectedId);
+
+      const catTitle = NAV_CATEGORIES.find((c) => c.id === state.navCategory)?.label || "全部资产";
+      $("headerTitle").textContent = catTitle;
+      $("headerBadgeText").textContent = `${visible.length} 项匹配`;
+      $("backToListBtn").classList.add("hidden");
+
+      const pluginCount = ASSETS.filter((a) => a.kind === "plugin").length;
+      const skillCount = ASSETS.filter((a) => a.kind === "skill").length;
+      const sharedCount = ASSETS.filter((a) => a.shared).length;
+      const gapCount = ASSETS.filter((a) => a.badgeType === "amber").length;
+
+      const statsRow = `
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+          <div class="omni-card px-4 py-3.5 flex flex-col justify-between min-h-[108px]">
+            <div class="flex items-center justify-between text-xs text-[#64748B]">
+              <span>本地资产库</span>
+              <span>3 个客户端</span>
+            </div>
+            <div class="text-[22px] font-bold text-[#0F172A] tracking-tight">${ASSETS.length} 项</div>
+            <div class="flex items-center justify-between text-xs text-[#64748B]">
+              <span>插件 ${pluginCount} · 技能 ${skillCount}</span>
+              <span class="text-[#10B981] font-medium">索引正常</span>
+            </div>
+          </div>
+
+          <div class="omni-card px-4 py-3.5 flex flex-col justify-between min-h-[108px]">
+            <div class="flex items-center justify-between text-xs text-[#64748B]">
+              <span>跨端共享</span>
+              <span>~/.agents/skills</span>
+            </div>
+            <div class="text-[22px] font-bold text-[#0F172A] tracking-tight">${sharedCount} 项</div>
+            <div class="flex items-center justify-between text-xs text-[#64748B]">
+              <span>三端通用即插即用</span>
+              <span>AGY / Codex / Claude</span>
+            </div>
+          </div>
+
+          <div class="omni-card px-4 py-3.5 flex flex-col justify-between min-h-[108px]">
+            <div class="flex items-center justify-between text-xs text-[#64748B]">
+              <span>活跃项目覆盖</span>
+              <span>近 30 天</span>
+            </div>
+            <div class="space-y-1.5 my-1">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-[#475569]">acme-web</span>
+                <span class="font-semibold text-[#0F172A]">6 项</span>
+              </div>
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-[#475569]">erp-core / studio-video</span>
+                <span class="font-semibold text-[#0F172A]">4 项</span>
+              </div>
+            </div>
+            <div class="text-[11.5px] text-[#64748B]">点击右上角项目列表筛选</div>
+          </div>
+
+          <div class="omni-card px-4 py-3.5 flex flex-col justify-between min-h-[108px]">
+            <div class="flex items-center justify-between text-xs text-[#64748B]">
+              <span>跨端待同步</span>
+              <span>检查状态</span>
+            </div>
+            <div class="text-[22px] font-bold text-[#0F172A] tracking-tight">${gapCount} 项</div>
+            <div class="flex items-center justify-between text-xs text-[#64748B]">
+              <span>EGM 未装至 Codex</span>
+              <button type="button" id="quickFilterGap" class="text-[#2563EB] font-medium hover:underline cursor-pointer">只看缺口</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const filterBar = `
+        <div class="flex items-center justify-between gap-3 flex-wrap mb-3">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" data-kind="all" data-active="${state.kindPill === "all"}" class="omni-pill">全部</button>
+            <button type="button" data-kind="plugin" data-active="${state.kindPill === "plugin"}" class="omni-pill">插件包</button>
+            <button type="button" data-kind="skill" data-active="${state.kindPill === "skill"}" class="omni-pill">独立技能</button>
+            <button type="button" data-kind="gap" data-active="${state.kindPill === "gap"}" class="omni-pill">跨端有缺口</button>
+          </div>
+
+          <div class="relative">
+            <input
+              id="gridSearchInput"
+              type="text"
+              value="${state.search}"
+              placeholder="筛选插件、技能、命令或项目..."
+              class="w-60 rounded-lg border border-[#C4D0E0] bg-white pl-8 pr-3 py-1.5 text-xs text-[#0F172A] placeholder:text-[#64748B] focus:outline-none focus:border-[#2563EB]"
+            />
+            <svg class="absolute left-2.5 top-2 text-[#64748B]" width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </div>
+        </div>
+      `;
+
+      const activeStrip = selectedItem ? `
+        <div class="omni-card px-3.5 py-2 mb-3.5 flex items-center justify-between gap-3 flex-wrap">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-xs font-bold text-[#0F172A] whitespace-nowrap">${selectedItem.name}</span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-[#EFF6FF] text-[#2563EB] font-medium whitespace-nowrap">常用口令</span>
+            <span class="mono text-xs text-[#475569] truncate">${selectedItem.quickCmd}</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" id="stripCopyBtn" class="omni-btn py-1 px-2.5 text-xs">复制口令</button>
+            <button type="button" id="stripOpenBtn" class="omni-btn-green">查看使用手册 →</button>
+          </div>
+        </div>
+      ` : "";
+
+      const cardsGrid = visible.length ? `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5 pb-2">
+          ${visible.map((item) => {
+            const selected = item.id === state.selectedId;
+            const badgeClass = item.badgeType === "amber" ? "omni-badge-amber" : "omni-badge-teal";
+            const actionArea = selected
+              ? `
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" data-open-id="${item.id}" class="omni-btn-green">打开 →</button>
+                  <button type="button" data-copy-quick="${encodeURIComponent(item.quickCmd)}" title="复制首选口令" class="omni-btn py-1 px-2 text-xs">•••</button>
+                </div>
+              `
+              : `<span class="${badgeClass}">${item.badgeText}</span>`;
+
+            return `
+              <div class="omni-card p-4 cursor-pointer flex flex-col justify-between gap-2.5 min-h-[126px]" data-card-id="${item.id}" data-selected="${selected}">
+                <div>
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="text-[14.5px] font-bold text-[#0F172A] truncate">${item.name}</div>
+                      <div class="mono text-xs text-[#64748B] mt-0.5 truncate">${item.slug}</div>
+                    </div>
+                    ${actionArea}
+                  </div>
+
+                  <div class="mt-2.5 flex items-center justify-between text-xs text-[#475569]">
+                    <span>${item.metaLeft}</span>
+                    <span class="font-medium text-[#0F172A]">${item.metaRight}</span>
+                  </div>
+                </div>
+
+                <p class="text-xs text-[#475569] m-0 leading-relaxed line-clamp-2">${item.summary}</p>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      ` : `<div class="omni-card py-14 text-center text-sm text-[#64748B]">没有匹配的技能或插件，请调整筛选条件。</div>`;
+
+      $("workspaceScroll").innerHTML = statsRow + filterBar + activeStrip + cardsGrid;
+
+      if ($("quickFilterGap")) {
+        $("quickFilterGap").addEventListener("click", () => {
+          state.kindPill = state.kindPill === "gap" ? "all" : "gap";
+          renderGridWorkspace();
+        });
+      }
+
+      document.querySelectorAll("[data-kind]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.kindPill = btn.dataset.kind;
+          renderGridWorkspace();
+        });
+      });
+
+      $("gridSearchInput").addEventListener("input", (e) => {
+        state.search = e.target.value;
+        const pos = e.target.selectionStart;
+        renderGridWorkspace();
+        const input = $("gridSearchInput");
+        if (input) {
+          input.focus();
+          input.setSelectionRange(pos, pos);
+        }
+      });
+
+      if ($("stripCopyBtn")) {
+        $("stripCopyBtn").addEventListener("click", () => copyText(selectedItem.quickCmd, "已复制首选口令"));
+      }
+      if ($("stripOpenBtn")) {
+        $("stripOpenBtn").addEventListener("click", () => {
+          state.viewMode = "detail";
+          render();
+        });
+      }
+
+      document.querySelectorAll("[data-card-id]").forEach((card) => {
+        card.addEventListener("click", (e) => {
+          if (e.target.closest("[data-open-id]") || e.target.closest("[data-copy-quick]")) return;
+          state.selectedId = card.dataset.cardId;
+          renderGridWorkspace();
+        });
+        card.addEventListener("dblclick", () => {
+          state.selectedId = card.dataset.cardId;
+          state.viewMode = "detail";
+          render();
+        });
+      });
+
+      document.querySelectorAll("[data-open-id]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          state.selectedId = btn.dataset.openId;
+          state.viewMode = "detail";
+          render();
+        });
+      });
+
+      document.querySelectorAll("[data-copy-quick]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          copyText(decodeURIComponent(btn.dataset.copyQuick), "已复制常用口令");
+        });
+      });
+    }
+
+    function renderDetailWorkspace() {
+      const item = ASSETS.find((a) => a.id === state.selectedId);
+      if (!item) {
+        state.viewMode = "grid";
+        renderGridWorkspace();
+        return;
+      }
+
+      $("headerTitle").textContent = item.name;
+      $("headerBadgeText").textContent = item.kindLabel;
+      $("backToListBtn").classList.remove("hidden");
+
+      const projEntries = Object.entries(item.projects);
+      const visibleProjects = state.projectId === "all"
+        ? projEntries
+        : projEntries.filter(([name]) => name === state.projectId);
+
+      const clientsBar = item.clients.map((c) => `
+        <span class="inline-flex items-center gap-1.5 text-xs ${c.ok ? "text-[#059669] font-semibold" : "text-[#64748B]"}">
+          <span class="w-1.5 h-1.5 rounded-full ${c.ok ? "bg-[#10B981]" : "bg-[#CBD5E1]"}"></span>
+          ${c.name}：${c.label}
+        </span>
+      `).join(`<span class="text-[#D0D8E5]">|</span>`);
+
+      const topInfoCard = `
+        <div class="omni-card p-5 mb-4">
+          <div class="flex items-start justify-between gap-4 flex-wrap">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <h2 class="text-[20px] font-bold text-[#0F172A] m-0">${item.name}</h2>
+                <span class="${item.badgeType === "amber" ? "omni-badge-amber" : "omni-badge-teal"}">${item.badgeText}</span>
+              </div>
+              <p class="text-[13.5px] text-[#475569] mt-1.5 mb-0">${item.summary}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              ${item.repoUrl ? `<a href="${item.repoUrl}" target="_blank" class="omni-btn no-underline">GitHub 仓库</a>` : ""}
+              <button type="button" id="detailCopyPathBtn" class="omni-btn">复制本地路径</button>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2.5">${clientsBar}</div>
+            <span class="mono text-xs text-[#64748B] truncate max-w-full">${item.localPath}</span>
+          </div>
+
+          ${item.installCmd ? `
+            <div class="mt-3 rounded-lg bg-[#F8FAFD] border border-[#D5DFEC] px-3 py-2 flex items-center justify-between gap-3">
+              <div class="text-xs text-[#475569] min-w-0 break-all">
+                <span class="font-semibold text-[#0F172A]">补装命令：</span>
+                <span class="mono">${item.installCmd}</span>
+              </div>
+              <button type="button" data-copy-cmd="${encodeURIComponent(item.installCmd)}" class="omni-btn py-1 px-2.5 text-xs shrink-0">复制</button>
+            </div>
+          ` : ""}
+        </div>
+      `;
+
+      const tabsBar = `
+        <div class="omni-card px-5 pt-2 pb-5">
+          <div class="flex items-center gap-6 border-b border-[#E2E8F0] mb-5">
+            <button type="button" data-detail-tab="guide" data-active="${state.detailTab === "guide"}" class="detail-tab">使用指南与全部命令</button>
+            <button type="button" data-detail-tab="projects" data-active="${state.detailTab === "projects"}" class="detail-tab">哪些项目在使用（${visibleProjects.length}）</button>
+            <button type="button" data-detail-tab="notes" data-active="${state.detailTab === "notes"}" class="detail-tab">实用贴士与个人备忘</button>
+          </div>
+          <div id="detailTabContent"></div>
+        </div>
+      `;
+
+      $("workspaceScroll").innerHTML = topInfoCard + tabsBar;
+
+      let inner = "";
+      if (state.detailTab === "guide") {
+        inner = `
+          <div class="mb-6">
+            <h3 class="text-[14.5px] font-bold text-[#0F172A] m-0">${item.principleTitle}</h3>
+            <p class="text-[13.5px] text-[#475569] mt-1.5 mb-0 leading-relaxed">${item.principleSummary}</p>
+          </div>
+
+          <div class="space-y-6">
+            ${item.skillGroups.map((g) => `
+              <div>
+                <h3 class="text-[14px] font-bold text-[#0F172A] m-0 mb-2.5">${g.title}</h3>
+                <div class="border border-[#D5DFEC] rounded-lg divide-y divide-[#E2E8F0] overflow-hidden">
+                  ${g.items.map((sk) => `
+                    <div class="px-4 py-3 bg-white hover:bg-[#F8FAFD] flex flex-col gap-1.5">
+                      <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <div class="flex items-center gap-2">
+                          <span class="text-[13.5px] font-semibold text-[#0F172A]">${sk.title}</span>
+                          <span class="mono text-xs text-[#475569] bg-[#EDF1F7] px-1.5 py-0.5 rounded">${sk.code}</span>
+                        </div>
+                        <button type="button" data-copy-cmd="${encodeURIComponent(sk.cmd)}" class="omni-btn py-0.5 px-2.5 text-xs">复制口令</button>
+                      </div>
+                      <p class="text-[13px] text-[#475569] m-0">${sk.desc}</p>
+                      <div class="mono text-xs text-[#2563EB] bg-[#F8FAFD] px-2.5 py-1 rounded border border-[#E2E8F0] break-all">${sk.cmd}</div>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      } else if (state.detailTab === "projects") {
+        inner = visibleProjects.length ? `
+          <div class="border border-[#D5DFEC] rounded-lg divide-y divide-[#E2E8F0]">
+            ${visibleProjects.map(([name, info]) => `
+              <div class="px-4 py-3 flex items-center justify-between gap-4 hover:bg-[#F8FAFD]">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2.5">
+                    <span class="text-[14px] font-semibold text-[#0F172A]">${name}</span>
+                    <span class="text-xs text-[#64748B]">${info.date}</span>
+                  </div>
+                  <div class="text-[13px] text-[#475569] mt-0.5">${info.detail}</div>
+                </div>
+                <button type="button" data-session="${info.session}" class="omni-btn text-[#2563EB] shrink-0">打开当时会话</button>
+              </div>
+            `).join("")}
+          </div>
+        ` : `<div class="py-10 text-center text-sm text-[#64748B]">当前项目下暂无使用记录。</div>`;
+      } else {
+        inner = `
+          <div class="space-y-5">
+            <div>
+              <h3 class="text-[14px] font-bold text-[#0F172A] m-0 mb-2.5">实用小贴士</h3>
+              ${item.tips.length ? `
+                <ul class="list-disc pl-5 space-y-2 text-[13.5px] text-[#475569] m-0">
+                  ${item.tips.map((t) => `<li>${t}</li>`).join("")}
+                </ul>
+              ` : `<div class="text-sm text-[#64748B]">暂无额外注意事项。</div>`}
+            </div>
+            <div>
+              <h3 class="text-[14px] font-bold text-[#0F172A] m-0 mb-2">个人使用备忘（自动保存）</h3>
+              <textarea
+                id="detailNoteInput"
+                rows="3"
+                placeholder="记录常用参数或注意事项..."
+                class="w-full rounded-lg border border-[#C4D0E0] bg-[#F8FAFD] px-3 py-2 text-[13px] text-[#0F172A] focus:outline-none focus:border-[#2563EB] resize-y"
+              >${item.note}</textarea>
+            </div>
+          </div>
+        `;
+      }
+
+      $("detailTabContent").innerHTML = inner;
+
+      $("detailCopyPathBtn").addEventListener("click", () => copyText(item.localPath, "已复制本地路径"));
+
+      document.querySelectorAll("[data-detail-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.detailTab = btn.dataset.detailTab;
+          renderDetailWorkspace();
+        });
+      });
+
+      document.querySelectorAll("[data-copy-cmd]").forEach((btn) => {
+        btn.addEventListener("click", () => copyText(decodeURIComponent(btn.dataset.copyCmd), "已复制命令到剪贴板"));
+      });
+
+      document.querySelectorAll("[data-session]").forEach((btn) => {
+        btn.addEventListener("click", () => showToast(`将打开历史会话：${btn.dataset.session}`));
+      });
+
+      if ($("detailNoteInput")) {
+        $("detailNoteInput").addEventListener("input", (e) => { item.note = e.target.value; });
+      }
+    }
+
+    function render() {
+      renderSidebar();
+      renderProjectPicker();
+      if (state.viewMode === "detail") {
+        renderDetailWorkspace();
+      } else {
+        renderGridWorkspace();
+      }
+    }
+
+    $("backToListBtn").addEventListener("click", () => {
+      state.viewMode = "grid";
+      render();
+    });
+
+    $("projectPickerBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      state.dropdownOpen = !state.dropdownOpen;
+      $("projectDropdown").classList.toggle("hidden", !state.dropdownOpen);
+      if (state.dropdownOpen) $("projectSearchInput").focus();
+    });
+
+    $("projectDropdown").addEventListener("click", (e) => e.stopPropagation());
+    document.addEventListener("click", () => {
+      if (state.dropdownOpen) {
+        state.dropdownOpen = false;
+        $("projectDropdown").classList.add("hidden");
+      }
+    });
+
+    $("projectSearchInput").addEventListener("input", (e) => {
+      state.projectSearch = e.target.value;
+      renderProjectPicker();
+    });
+
+    $("refreshBtn").addEventListener("click", () => {
+      const now = new Date();
+      $("footerLeft").textContent = `已就绪 · 最近扫描 ${now.toTimeString().slice(0, 8)}`;
+      showToast("已重新扫描本地插件与项目使用记录");
+    });
+
+    $("syncCheckBtn").addEventListener("click", () => {
+      state.viewMode = "grid";
+      state.kindPill = "gap";
+      render();
+    });
+
+    $("copyGuideBtn").addEventListener("click", () => {
+      const item = ASSETS.find((a) => a.id === state.selectedId);
+      if (item) copyText(`${item.name}\n常用口令：${item.quickCmd}\n路径：${item.localPath}`, "已导出当前选中项速查文本");
+    });
+
+    render();
+  </script>
+</body>
+</html>

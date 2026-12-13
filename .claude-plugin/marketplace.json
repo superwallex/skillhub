@@ -1,0 +1,23 @@
+{
+  "name": "superwallex-skillhub",
+  "description": "SkillHub unified local inventory and cheat-sheet dashboard for Antigravity, Codex, and Claude.",
+  "owner": {
+    "name": "Rocky (@superwallex)",
+    "url": "https://github.com/superwallex/skillhub"
+  },
+  "plugins": [
+    {
+      "name": "skillhub",
+      "source": "./",
+      "description": "Unified local skills & plugins inventory and cheat-sheet dashboard across Antigravity, Codex, and Claude.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Rocky (@superwallex)"
+      },
+      "homepage": "https://github.com/superwallex/skillhub",
+      "repository": "https://github.com/superwallex/skillhub",
+      "license": "MIT",
+      "category": "productivity"
+    }
+  ]
+}
