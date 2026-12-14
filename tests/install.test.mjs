@@ -3,7 +3,12 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { installClaude, installCodex, upsertTomlSection } from "../adapters/install.mjs";
+import {
+  installClaude,
+  installCodex,
+  upsertTomlSection,
+  validateTomlUpdate,
+} from "../adapters/install.mjs";
 import { parseTomlMinimal } from "../shared/parsers.mjs";
 
 test("连续两次执行 installCodex 不产生重复键且保持其他配置完整", () => {
@@ -115,4 +120,36 @@ test("upsertTomlSection 能清理历史重复段且 dryRun 不写入磁盘", () 
   } finally {
     rmSync(home, { recursive: true, force: true });
   }
+});
+
+test("installClaude 遇到损坏的 .claude.json 时拒绝覆写并完整保留原文件", () => {
+  const home = mkdtempSync(join(tmpdir(), "skillhub-claude-corrupt-"));
+  try {
+    const claudeJson = join(home, ".claude.json");
+    const brokenContent = '{ "theme": "dark", "broken": }';
+    writeFileSync(claudeJson, brokenContent, "utf8");
+
+    assert.throws(
+      () => installClaude({ homeDir: home, dryRun: false }),
+      /拒绝覆盖.*不是合法 JSON/
+    );
+    assert.equal(readFileSync(claudeJson, "utf8"), brokenContent);
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test("validateTomlUpdate 能拦截重复键或遗失原有 section 的异常变更", () => {
+  const before = '[windows]\nsandbox = "read-only"\n';
+  const badDuplicateKey = `${before}\n[mcp_servers.skillhub]\ncommand = "node"\ncommand = "python"\n`;
+  assert.throws(
+    () => validateTomlUpdate(before, badDuplicateKey, "mcp_servers.skillhub"),
+    /重复键/
+  );
+
+  const missingSection = '[mcp_servers.skillhub]\ncommand = "node"\nargs = ["a.mjs"]\n';
+  assert.throws(
+    () => validateTomlUpdate(before, missingSection, "mcp_servers.skillhub"),
+    /原有 section 数量发生变化/
+  );
 });

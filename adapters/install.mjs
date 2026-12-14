@@ -3,6 +3,7 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  renameSync,
   writeFileSync,
 } from "node:fs";
 import { homedir } from "node:os";
@@ -37,8 +38,91 @@ function backupFileIfExists(filePath, dryRun) {
   }
 }
 
+function writeFileAtomic(filePath, content) {
+  const dir = dirname(filePath);
+  mkdirSync(dir, { recursive: true });
+  const tmpPath = `${filePath}.${process.pid}.${Date.now()}.tmp`;
+  writeFileSync(tmpPath, content, "utf8");
+  renameSync(tmpPath, filePath);
+}
+
 function escapeRegExp(str) {
   return String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function extractSectionHeaders(tomlText, excludeSection = "") {
+  const headers = [];
+  const anyHeaderRe = /^\s*\[([^\]]+)\]\s*(?:#.*)?$/;
+  const excludeLower = excludeSection.trim().toLowerCase();
+  for (const line of String(tomlText ?? "").split(/\r?\n/)) {
+    const m = line.match(anyHeaderRe);
+    if (!m) continue;
+    const name = m[1].trim();
+    if (excludeLower && name.toLowerCase() === excludeLower) continue;
+    headers.push(name);
+  }
+  return headers;
+}
+
+/**
+ * 校验替换后的 TOML 文本：目标 section 唯一且无重复键，且其余全部 section 未丢失。
+ * @param {string} beforeToml
+ * @param {string} afterToml
+ * @param {string} sectionName
+ */
+export function validateTomlUpdate(beforeToml, afterToml, sectionName) {
+  const targetHeaderRe = new RegExp(
+    `^\\s*\\[${escapeRegExp(sectionName)}\\]\\s*(?:#.*)?$`
+  );
+  const anyHeaderRe = /^\s*\[([^\]]+)\]\s*(?:#.*)?$/;
+
+  const lines = String(afterToml ?? "").split(/\r?\n/);
+  let targetCount = 0;
+  let inTarget = false;
+  const targetKeys = new Set();
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith("#")) continue;
+    if (anyHeaderRe.test(line)) {
+      if (targetHeaderRe.test(line)) {
+        targetCount += 1;
+        inTarget = true;
+      } else {
+        inTarget = false;
+      }
+      continue;
+    }
+    if (inTarget) {
+      const eq = line.indexOf("=");
+      if (eq > 0) {
+        const key = line.slice(0, eq).trim();
+        if (targetKeys.has(key)) {
+          throw new Error(`TOML 校验失败：section [${sectionName}] 中存在重复键 "${key}"`);
+        }
+        targetKeys.add(key);
+      }
+    }
+  }
+
+  if (targetCount !== 1) {
+    throw new Error(`TOML 校验失败：section [${sectionName}] 出现次数异常 (${targetCount})`);
+  }
+
+  const beforeOthers = extractSectionHeaders(beforeToml, sectionName);
+  const afterOthers = extractSectionHeaders(afterToml, sectionName);
+  if (beforeOthers.length !== afterOthers.length) {
+    throw new Error(
+      `TOML 校验失败：原有 section 数量发生变化 (${beforeOthers.length} -> ${afterOthers.length})`
+    );
+  }
+  for (let i = 0; i < beforeOthers.length; i++) {
+    if (beforeOthers[i] !== afterOthers[i]) {
+      throw new Error(
+        `TOML 校验失败：原有 section "${beforeOthers[i]}" 与 "${afterOthers[i]}" 不一致`
+      );
+    }
+  }
 }
 
 /**
@@ -63,7 +147,6 @@ export function upsertTomlSection(tomlText, sectionName, blockLines) {
 
   while (i < lines.length) {
     if (targetHeaderRe.test(lines[i])) {
-      // 跳过原有整个 section（直到下一个任意 TOML 表头或文件末尾）
       let end = i + 1;
       while (end < lines.length && !anyHeaderRe.test(lines[end])) {
         end++;
@@ -97,7 +180,6 @@ export function upsertTomlSection(tomlText, sectionName, blockLines) {
     result.push(...blockLines);
   }
 
-  // 保证结尾有且仅有一个换行符
   while (result.length > 0 && result[result.length - 1].trim() === "") {
     result.pop();
   }
@@ -117,7 +199,7 @@ export function installAntigravity({ homeDir = homedir(), dryRun = false } = {})
     mkdirSync(join(pluginDir, "assets"), { recursive: true });
     mkdirSync(join(pluginDir, "skills", "skillhub"), { recursive: true });
     copyFileSync(join(srcRoot, "plugin.json"), join(pluginDir, "plugin.json"));
-    writeFileSync(join(pluginDir, "mcp_config.json"), mcpRaw, "utf8");
+    writeFileAtomic(join(pluginDir, "mcp_config.json"), mcpRaw);
     copyFileSync(join(srcRoot, "assets", "logo.svg"), join(pluginDir, "assets", "logo.svg"));
     copyFileSync(
       join(srcRoot, "skills", "skillhub", "SKILL.md"),
@@ -137,11 +219,11 @@ export function installCodex({ homeDir = homedir(), dryRun = false } = {}) {
   ];
 
   const next = upsertTomlSection(existing, "mcp_servers.skillhub", blockLines);
+  validateTomlUpdate(existing, next, "mcp_servers.skillhub");
 
   if (!dryRun) {
-    mkdirSync(dirname(codexTomlPath), { recursive: true });
     backupFileIfExists(codexTomlPath, dryRun);
-    writeFileSync(codexTomlPath, next, "utf8");
+    writeFileAtomic(codexTomlPath, next);
   }
   return { target: "codex", path: codexTomlPath, dryRun };
 }
@@ -150,13 +232,24 @@ export function installClaude({ homeDir = homedir(), dryRun = false } = {}) {
   const claudeJsonPath = join(homeDir, ".claude.json");
   let parsed = {};
   if (existsSync(claudeJsonPath)) {
-    try {
-      parsed = JSON.parse(readFileSync(claudeJsonPath, "utf8").replace(/^\uFEFF/, ""));
-    } catch {
-      parsed = {};
+    const raw = readFileSync(claudeJsonPath, "utf8").replace(/^\uFEFF/, "").trim();
+    if (raw) {
+      let decoded;
+      try {
+        decoded = JSON.parse(raw);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        throw new Error(
+          `拒绝覆盖：现有 ${claudeJsonPath} 不是合法 JSON（${msg}），请先手动修复或备份后再重试。`
+        );
+      }
+      if (!decoded || typeof decoded !== "object" || Array.isArray(decoded)) {
+        throw new Error(`拒绝覆盖：现有 ${claudeJsonPath} 根节点不是 JSON 对象。`);
+      }
+      parsed = decoded;
     }
   }
-  if (!parsed.mcpServers || typeof parsed.mcpServers !== "object") {
+  if (!parsed.mcpServers || typeof parsed.mcpServers !== "object" || Array.isArray(parsed.mcpServers)) {
     parsed.mcpServers = {};
   }
   parsed.mcpServers.skillhub = {
@@ -164,9 +257,13 @@ export function installClaude({ homeDir = homedir(), dryRun = false } = {}) {
     args: [SERVER_ENTRY],
   };
 
+  const nextText = JSON.stringify(parsed, null, 2) + "\n";
+  // 写前回校验确认可无损解析
+  JSON.parse(nextText);
+
   if (!dryRun) {
     backupFileIfExists(claudeJsonPath, dryRun);
-    writeFileSync(claudeJsonPath, JSON.stringify(parsed, null, 2), "utf8");
+    writeFileAtomic(claudeJsonPath, nextText);
   }
   return { target: "claude", path: claudeJsonPath, dryRun };
 }
