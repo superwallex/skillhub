@@ -1,5 +1,13 @@
 import assert from "node:assert/strict";
-import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
@@ -8,13 +16,41 @@ import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 
 const REPO_ROOT = resolve(import.meta.dirname, "..");
 
+/**
+ * 为跨平台 E2E 测试创建隔离的 Mock HOME（不依赖宿主机真实 ~/.gemini / ~/.codex 目录）。
+ * @param {string} baseDir
+ */
+function setupMockHome(baseDir) {
+  const homeDir = join(baseDir, "home");
+  const sharedSkillDir = join(homeDir, ".agents", "skills", "demo-skill");
+  mkdirSync(sharedSkillDir, { recursive: true });
+  writeFileSync(
+    join(sharedSkillDir, "SKILL.md"),
+    "---\nname: demo-skill\ndescription: Demo shared skill for E2E verification\n---\n",
+    "utf8"
+  );
+
+  const agyPluginDir = join(homeDir, ".gemini", "config", "plugins", "egm");
+  mkdirSync(agyPluginDir, { recursive: true });
+  writeFileSync(
+    join(agyPluginDir, "plugin.json"),
+    JSON.stringify({ name: "egm", version: "0.1.1", description: "Demo EGM plugin" }),
+    "utf8"
+  );
+  return homeDir;
+}
+
 test("MCP Server 协议端到端：资源、工具注册、备忘写入与路径白名单校验", async () => {
-  const tempDataDir = mkdtempSync(join(tmpdir(), "skillhub-mcp-e2e-"));
+  const tempRoot = mkdtempSync(join(tmpdir(), "skillhub-mcp-e2e-"));
+  const tempDataDir = join(tempRoot, "data");
+  const mockHome = setupMockHome(tempRoot);
   const transport = new StdioClientTransport({
     command: process.execPath,
     args: [join(REPO_ROOT, "server", "index.mjs")],
     env: {
       ...process.env,
+      HOME: mockHome,
+      USERPROFILE: mockHome,
       SKILLHUB_DATA_DIR: tempDataDir,
     },
   });
@@ -44,7 +80,7 @@ test("MCP Server 协议端到端：资源、工具注册、备忘写入与路径
     // 3. 调用 open_skillhub（默认英文 en）
     const openResult = await client.callTool({ name: "open_skillhub", arguments: {} });
     assert.equal(openResult.structuredContent?.lang, "en");
-    assert.ok(openResult.structuredContent?.counts?.total > 0);
+    assert.equal(openResult.structuredContent?.counts?.total, 2);
     assert.ok(Array.isArray(openResult.structuredContent?.assets));
 
     // 4. 调用 save_asset_note 持久化备忘、切换语言并在 refresh_skillhub 中回读
@@ -69,7 +105,7 @@ test("MCP Server 协议端到端：资源、工具注册、备忘写入与路径
     assert.equal(badPathRes.isError, true);
   } finally {
     await client.close();
-    rmSync(tempDataDir, { recursive: true, force: true });
+    rmSync(tempRoot, { recursive: true, force: true });
   }
 });
 
@@ -79,6 +115,7 @@ test("零依赖单文件 bundle 脱离 node_modules 与外置 HTML 独立启动�
 
   const isolatedDir = mkdtempSync(join(tmpdir(), "skillhub-standalone-bundle-"));
   const isolatedDataDir = join(isolatedDir, "data");
+  const mockHome = setupMockHome(isolatedDir);
   const copiedBundle = join(isolatedDir, "skillhub-mcp.mjs");
   copyFileSync(bundleSrc, copiedBundle);
 
@@ -88,6 +125,8 @@ test("零依赖单文件 bundle 脱离 node_modules 与外置 HTML 独立启动�
     cwd: isolatedDir,
     env: {
       ...process.env,
+      HOME: mockHome,
+      USERPROFILE: mockHome,
       SKILLHUB_DATA_DIR: isolatedDataDir,
     },
   });
@@ -101,7 +140,7 @@ test("零依赖单文件 bundle 脱离 node_modules 与外置 HTML 独立启动�
 
     const openResult = await client.callTool({ name: "open_skillhub", arguments: {} });
     assert.equal(openResult.structuredContent?.lang, "en");
-    assert.ok(openResult.structuredContent?.counts?.total > 0);
+    assert.equal(openResult.structuredContent?.counts?.total, 2);
   } finally {
     await client.close();
     rmSync(isolatedDir, { recursive: true, force: true });
