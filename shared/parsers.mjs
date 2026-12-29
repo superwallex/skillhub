@@ -25,7 +25,7 @@ function unquote(val) {
 
 /**
  * 拆解 TOML 表头路径，兼容带引号的键名，例如：
- * [projects."D:\\WorkSpace\\demo-repo"] 或 [plugins.'foo@bar']
+ * [projects."C:\\Projects\\demo-repo"] 或 [plugins.'foo@bar']
  * @param {string} header
  * @returns {string[]}
  */

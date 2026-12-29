@@ -36,9 +36,6 @@ import {
 } from "./sanitize.mjs";
 
 const IGNORED_WORKSPACE_SEGMENTS = [
-  "/.agentplatform-isolated/",
-  "/.agent-autoloop/try/",
-  "/.devloop/",
   "/appdata/local/temp/",
   "/node_modules/",
 ];
@@ -268,8 +265,6 @@ export function resolveScanPaths(customPaths = {}) {
     claudePluginsCacheDir:
       customPaths.claudePluginsCacheDir || join(home, ".claude", "plugins", "cache"),
     claudeSkillsDir: customPaths.claudeSkillsDir || join(home, ".claude", "skills"),
-    devloopProjectsJson:
-      customPaths.devloopProjectsJson || join(home, ".agent-autoloop", "devloop", "projects.json"),
   };
 }
 
@@ -303,24 +298,14 @@ function discoverProjects(paths, codexToml) {
     }
   };
 
-  // 1. devloop/projects.json
-  const devloop = safeReadJson(paths.devloopProjectsJson);
-  if (devloop?.projects && typeof devloop.projects === "object") {
-    for (const [key, info] of Object.entries(devloop.projects)) {
-      if (info && typeof info === "object" && info.root) {
-        registerProject(info.root, info.name || key, "devloop");
-      }
-    }
-  }
-
-  // 2. Codex config.toml [projects.*]
+  // 1. Codex config.toml [projects.*]
   if (codexToml?.projects && typeof codexToml.projects === "object") {
     for (const projRoot of Object.keys(codexToml.projects)) {
       registerProject(projRoot, basename(displayFsPath(projRoot)), "codex");
     }
   }
 
-  // 3. Antigravity conversation_summaries.db
+  // 2. Antigravity conversation_summaries.db
   const convWorkspaceMap = new Map(); // conversationId -> { normPath, title, lastModified }
   if (DatabaseSync && existsSync(paths.agyConvDb)) {
     let db = null;
@@ -524,8 +509,6 @@ function collectSessionUsage(
           patterns.push(new RegExp(`"${escapeRegExp(srv.toLowerCase())}[_.]`, "g"));
         }
       }
-      if (idLower === "project-progress") patterns.push(/open_project_progress/g);
-      if (idLower === "quota-dashboard") patterns.push(/open_quota_dashboard|export_quota_report/g);
       if (idLower === "egm") patterns.push(/\begm-(?:brainstorm|draft|review|resolve|drift-report|bootstrap|review-loop)\b/g);
 
       // 仅对包含连字符的专有复合技能名启用词边界匹配（避免 plan / browser / chrome / engineering 泛词误命中）
@@ -1080,10 +1063,8 @@ export function scanSkillHub(options = {}) {
     const codexOk = b.clientsState.codex.ok;
     const claudeOk = b.clientsState.claude.ok;
 
-    // 专属或客户端自带内置插件不标为跨端缺口
+    // 客户端自带内置插件不标为跨端缺口
     const isClientExclusive =
-      b.id === "project-progress" ||
-      b.id === "quota-dashboard" ||
       b.isBuiltin ||
       (b.codexBuiltin && !agyOk && !claudeOk);
 

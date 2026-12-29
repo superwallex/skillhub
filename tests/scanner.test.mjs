@@ -49,7 +49,7 @@ test("敏感信息脱敏与安全配置过滤", () => {
 test("TOML 与 SKILL.md 解析准确性", () => {
   const toml = `
     # comment
-    [projects."D:\\\\WorkSpace\\\\demo-repo"]
+    [projects."C:\\\\Projects\\\\demo-repo"]
     trust_level = "trusted"
 
     [plugins."egm@egm"]
@@ -59,7 +59,7 @@ test("TOML 与 SKILL.md 解析准确性", () => {
     API_KEY = "sk-1234567890abcdefghij"
   `;
   const parsed = parseTomlMinimal(toml);
-  assert.equal(parsed.projects["D:\\WorkSpace\\demo-repo"].trust_level, "trusted");
+  assert.equal(parsed.projects["C:\\Projects\\demo-repo"].trust_level, "trusted");
   assert.equal(parsed.plugins["egm@egm"].enabled, true);
   assert.equal(parsed.mcp_servers.test.env.API_KEY, undefined);
 
