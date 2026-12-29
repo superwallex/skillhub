@@ -113,7 +113,7 @@ SkillHub는 **100% 로컬에서 실행**되며 기존 클라이언트 설정을 
 4. **격리된 로컬 저장소**: 개인 메모와 요약 캐시는 `~/.skillhub/`에만 저장됩니다.
 5. **허용 경로 기반 폴더 열기**: 로컬 폴더 열기는 색인된 경로로 엄격히 제한됩니다.
 
-자세한 내용은 [SECURITY.md](SECURITY.md)를 참고하세요.
+자세한 내용은 [SECURITY.ko.md](SECURITY.ko.md)를 참고하세요.
 
 ---
 
@@ -126,6 +126,13 @@ npm run build        # ui/app.html 및 독립 실행 서버 번들 빌드
 npm run build:mcpb   # dist/rocky-skillhub-mcp.mcpb 생성
 npm test             # 단위 및 통합 테스트 실행
 ```
+
+## 관련 문서
+
+- [기술 아키텍처](docs/ARCHITECTURE.ko.md)
+- [클라이언트 어댑터 및 로컬 설치 가이드](adapters/README.ko.md)
+- [기여 가이드](CONTRIBUTING.ko.md)
+- [보안 정책](SECURITY.ko.md)
 
 ## 라이선스
 

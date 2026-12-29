@@ -113,7 +113,7 @@ SkillHub は **100% ローカル動作** で、既存のクライアント設定
 4. **隔離ストレージ**：個人メモと要約キャッシュは `~/.skillhub/` 配下にのみ保存します。
 5. **許可パス限定フォルダ起動**：ローカルフォルダを開く操作は索引済みパスのみ許可されます。
 
-詳細は [SECURITY.md](SECURITY.md) を参照してください。
+詳細は [SECURITY.ja.md](SECURITY.ja.md) を参照してください。
 
 ---
 
@@ -126,6 +126,13 @@ npm run build        # ui/app.html と単体サーバーバンドルをビルド
 npm run build:mcpb   # dist/rocky-skillhub-mcp.mcpb を生成
 npm test             # ユニットテストおよび結合テストを実行
 ```
+
+## ドキュメント
+
+- [技術アーキテクチャ](docs/ARCHITECTURE.ja.md)
+- [クライアントアダプター＆ローカル導入ガイド](adapters/README.ja.md)
+- [コントリビュートガイド](CONTRIBUTING.ja.md)
+- [セキュリティポリシー](SECURITY.ja.md)
 
 ## ライセンス
 

@@ -116,7 +116,7 @@ SkillHub läuft **zu 100 % lokal** und liest bestehende Client-Konfigurationen *
 4. **Isolierte Ablage**: Persönliche Notizen und Caches liegen ausschließlich unter `~/.skillhub/`.
 5. **Geprüftes Ordneröffnen**: Das Öffnen lokaler Verzeichnisse ist strikt auf indizierte Pfade beschränkt.
 
-Weitere Details stehen in [SECURITY.md](SECURITY.md).
+Weitere Details stehen in [SECURITY.de.md](SECURITY.de.md).
 
 ---
 
@@ -129,6 +129,13 @@ npm run build        # Baut ui/app.html und das eigenständige Server-Bundle
 npm run build:mcpb   # Erzeugt dist/rocky-skillhub-mcp.mcpb
 npm test             # Führt Unit- und Integrationstests aus
 ```
+
+## Dokumentation
+
+- [Technische Architektur](docs/ARCHITECTURE.de.md)
+- [Client-Adapter & lokaler Installer](adapters/README.de.md)
+- [Mitwirken (Contributing)](CONTRIBUTING.de.md)
+- [Sicherheitsrichtlinie](SECURITY.de.md)
 
 ## Lizenz
 

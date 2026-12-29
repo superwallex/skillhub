@@ -1,14 +1,14 @@
-## 变更内容概述
-- 说明本次提交解决的问题或新增的能力。
+## Summary
+- Briefly describe the problem solved or capability added.
 
-## 修改范围
-- [ ] `shared/` 核心扫描与索引
-- [ ] `server/` 服务与工具入口
-- [ ] `ui/` 前端看板
-- [ ] `adapters/` 多端挂载配置
-- [ ] `docs/` 文档
+## Scope of Changes
+- [ ] `shared/` core scanning & indexing
+- [ ] `server/` MCP server & tool entrypoints
+- [ ] `ui/` dashboard UI
+- [ ] `adapters/` client manifests & installer
+- [ ] `docs/` documentation
 
-## 验证结果
-- [ ] 类型检查与构建通过
-- [ ] 单元测试通过
-- [ ] 桌面端界面实测正常（附关键截图）
+## Verification
+- [ ] `npm run lint` and `npm run build` pass
+- [ ] `npm test` passes
+- [ ] Verified in desktop client UI (attach screenshots if UI changed)

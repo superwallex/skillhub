@@ -116,7 +116,7 @@ SkillHub funciona **100 % en local** y trata las configuraciones existentes en m
 4. **Almacenamiento aislado**: notas personales y resúmenes se guardan únicamente en `~/.skillhub/`.
 5. **Apertura controlada de carpetas**: abrir carpetas locales se restringe estrictamente a rutas indexadas.
 
-Consulta [SECURITY.md](SECURITY.md) para más detalles.
+Consulta [SECURITY.es.md](SECURITY.es.md) para más detalles.
 
 ---
 
@@ -129,6 +129,13 @@ npm run build        # Compila ui/app.html y el bundle independiente del servido
 npm run build:mcpb   # Genera dist/rocky-skillhub-mcp.mcpb
 npm test             # Ejecuta pruebas unitarias y de integración
 ```
+
+## Documentación
+
+- [Arquitectura técnica](docs/ARCHITECTURE.es.md)
+- [Adaptadores de clientes e instalador local](adapters/README.es.md)
+- [Guía de contribución](CONTRIBUTING.es.md)
+- [Política de seguridad](SECURITY.es.md)
 
 ## Licencia
 

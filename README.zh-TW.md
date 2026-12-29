@@ -113,7 +113,7 @@ SkillHub **100% 本機執行**，對現有用戶端設定保持**嚴格唯讀**�
 4. **獨立資料儲存**：個人備忘與快取僅儲存在 `~/.skillhub/` 目錄下。
 5. **受控目錄開啟**：開啟本機目錄操作僅允許存取已索引資產與專案路徑白名單。
 
-更多說明請參閱 [SECURITY.md](SECURITY.md)。
+更多說明請參閱 [SECURITY.zh-TW.md](SECURITY.zh-TW.md)。
 
 ---
 
@@ -126,6 +126,13 @@ npm run build        # 建置 ui/app.html 與獨立服務端 bundle
 npm run build:mcpb   # 產生 dist/rocky-skillhub-mcp.mcpb
 npm test             # 執行單元測試與整合測試
 ```
+
+## 相關文件
+
+- [技術架構設計](docs/ARCHITECTURE.zh-TW.md)
+- [用戶端掛載適配器說明](adapters/README.zh-TW.md)
+- [參與貢獻指南](CONTRIBUTING.zh-TW.md)
+- [安全與隱私政策](SECURITY.zh-TW.md)
 
 ## 授權條款
 

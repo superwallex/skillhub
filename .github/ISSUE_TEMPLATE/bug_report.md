@@ -1,19 +1,19 @@
 ---
 name: Bug Report
-about: 报告扫描异常、界面显示问题或三端兼容故障
+about: Report scanning issues, UI bugs, or client compatibility problems
 title: "[Bug] "
 labels: bug
 ---
 
-## 问题描述
-清晰简要地描述遇到的问题。
+## Description
+Briefly describe what went wrong.
 
-## 复现步骤
-1. 使用的客户端（Antigravity / Codex / Claude / 独立浏览器）：
-2. 触发操作：
-3. 实际表现与预期表现：
+## Steps to Reproduce
+1. Client used (Antigravity / Codex / Claude Code / Claude Desktop):
+2. Action performed:
+3. Actual vs. expected behavior:
 
-## 环境信息
-- 操作系统（Windows / macOS / Linux）：
-- 客户端版本：
-- 相关目录或错误日志（注意脱敏，勿包含密钥）：
+## Environment
+- OS (Windows / macOS / Linux):
+- Node.js & client version:
+- Relevant directory or error logs (please redact any secrets):

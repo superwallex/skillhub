@@ -1,13 +1,15 @@
-# 安全与隐私政策 (Security Policy)
+# Security Policy
 
-## 数据处理原则
+> English | [Français](SECURITY.fr.md) | [Deutsch](SECURITY.de.md) | [Español](SECURITY.es.md) | [Português](SECURITY.pt.md) | [日本語](SECURITY.ja.md) | [한국어](SECURITY.ko.md) | [简体中文](SECURITY.zh-CN.md) | [繁體中文](SECURITY.zh-TW.md)
 
-**SkillHub** 是一款纯本地运行的桌面级辅助工具：
+## Data Handling Principles
 
-1. **全本地扫描**：插件清单、技能文件与项目会话记录均仅在本机读取与索引，**不向任何外部服务器上报用户源码、对话历史、Token 或个人笔记**。
-2. **敏感信息隔离**：扫描各类客户端配置文件（如 `config.toml`、`settings.json`）时，仅读取已安装插件/技能标识与工作区路径，绝不解析、展示或缓存 API Key、环境变量密钥或账号凭证。
-3. **只读安全边界**：默认对所有客户端目录执行只读扫描，用户个人备忘与摘要缓存仅写入 SkillHub 自有的独立本地存储文件中。
+**SkillHub** is a 100% local-first desktop companion tool:
 
-## 漏洞反馈
+1. **Full Local Scanning**: Plugin manifests, skill files, and project session logs are read and indexed strictly on your machine. **No source code, conversation history, tokens, or personal notes are ever sent to any external server.**
+2. **Sensitive Data Isolation**: When scanning client configuration files (such as `config.toml` and `settings.json`), SkillHub uses an allowlist to extract only installed plugin/skill identifiers and workspace paths. It never parses, displays, or caches API keys, environment variable secrets, or account credentials.
+3. **Read-Only Safety Boundary**: All assistant directories are scanned read-only. Personal notes and summary caches are written exclusively to SkillHub's own isolated local storage directory (`~/.skillhub/`).
 
-如发现潜在安全风险或敏感信息泄露路径，请勿公开提交至普通 Issue，可通过仓库安全通告渠道（GitHub Security Advisories）私下联系维护者处理。
+## Reporting a Vulnerability
+
+If you discover a potential security risk or sensitive data exposure path, please do not disclose it in a public Issue. Report it privately via GitHub Security Advisories on the repository so the maintainers can investigate and address it promptly.

@@ -113,7 +113,7 @@ SkillHub **100% 本地运行**，对现有客户端配置保持**严格只读**�
 4. **独立数据存储**：个人备忘与缓存仅保存在 `~/.skillhub/` 目录下。
 5. **受控目录打开**：打开本地目录操作仅允许访问已索引资产与项目路径白名单。
 
-更多说明请参阅 [SECURITY.md](SECURITY.md)。
+更多说明请参阅 [SECURITY.zh-CN.md](SECURITY.zh-CN.md)。
 
 ---
 
@@ -126,6 +126,13 @@ npm run build        # 构建 ui/app.html 与独立服务端 bundle
 npm run build:mcpb   # 生成 dist/rocky-skillhub-mcp.mcpb
 npm test             # 运行单元测试与集成测试
 ```
+
+## 相关文档
+
+- [技术架构设计](docs/ARCHITECTURE.zh-CN.md)
+- [客户端挂载适配器说明](adapters/README.zh-CN.md)
+- [参与贡献指南](CONTRIBUTING.zh-CN.md)
+- [安全与隐私政策](SECURITY.zh-CN.md)
 
 ## 许可证
 

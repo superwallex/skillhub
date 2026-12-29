@@ -1,17 +1,17 @@
 ---
 name: Feature Request
-about: 提出新客户端支持、扫描维度扩展或交互改进建议
+about: Suggest new client support, scan dimensions, or UX improvements
 title: "[Feature] "
 labels: enhancement
 ---
 
-## 使用场景
-描述你想解决的真实使用痛点。
+## Use Case
+Describe the real workflow pain point you want to solve.
 
-## 期望方案
-简要说明希望如何交互或展示。
+## Proposed Solution
+Briefly explain how you expect it to look or behave.
 
-## 适用客户端范围
+## Target Clients
 - [ ] Antigravity
 - [ ] Codex
-- [ ] Claude
+- [ ] Claude Code / Claude Desktop

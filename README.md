@@ -130,6 +130,13 @@ npm run build:mcpb   # Build dist/rocky-skillhub-mcp.mcpb
 npm test             # Run unit and integration tests
 ```
 
+## Documentation
+
+- [Technical Architecture](docs/ARCHITECTURE.md)
+- [Client Adapters & Local Installer](adapters/README.md)
+- [Contributing Guide](CONTRIBUTING.md)
+- [Security Policy](SECURITY.md)
+
 ## License
 
 Released under the [MIT License](LICENSE).
