@@ -30,7 +30,7 @@ html, body {
   overflow: hidden;
   background-color: #EDF1F7;
   color: #0F172A;
-  font-family: "Segoe UI Variable Text", "Segoe UI", "Noto Sans CJK SC", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+  font-family: "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "PingFang TC", "Hiragino Sans", "Apple SD Gothic Neo", "Microsoft YaHei UI", "Microsoft JhengHei UI", "Yu Gothic UI", "Malgun Gothic", "Noto Sans CJK SC", sans-serif;
   font-size: 13px;
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
@@ -309,7 +309,8 @@ button, input, textarea {
   flex-wrap: wrap;
 }
 
-.project-picker-wrap {
+.project-picker-wrap,
+.lang-picker-wrap {
   position: relative;
 }
 
@@ -320,6 +321,31 @@ button, input, textarea {
   width: 248px;
   padding: 8px;
   z-index: 50;
+}
+
+.lang-dropdown {
+  position: absolute;
+  right: 0;
+  margin-top: 6px;
+  width: 184px;
+  padding: 6px;
+  z-index: 55;
+}
+
+.lang-dropdown-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lang-code-tag {
+  font-size: 11px;
+  color: #64748B;
+  flex-shrink: 0;
+}
+
+.proj-option.is-active .lang-code-tag {
+  color: #2563EB;
 }
 
 .proj-search-input {
@@ -605,11 +631,15 @@ button, input, textarea {
 }
 
 .stat-bottom > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .stat-bottom > span:last-child {
   text-align: right;
+  flex-shrink: 0;
 }
 
 .stat-ok {
@@ -1415,7 +1445,16 @@ const html = `<!DOCTYPE html>
               </button>
               <button type="button" id="syncCheckBtn" class="omni-btn">Sync Gaps</button>
               <button type="button" id="copyGuideBtn" class="omni-btn">Export</button>
-              <button type="button" id="langToggleBtn" class="omni-btn" title="Switch to Chinese">中文</button>
+              <div class="lang-picker-wrap" id="langPickerWrap">
+                <button type="button" id="langPickerBtn" class="omni-btn" title="Switch language" aria-haspopup="listbox">
+                  <svg style="color:#64748B;flex-shrink:0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z"/></svg>
+                  <span id="langPickerText">EN</span>
+                  <svg style="color:#64748B;flex-shrink:0" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div id="langDropdown" class="hidden omni-card lang-dropdown" role="listbox">
+                  <div id="langDropdownList" class="lang-dropdown-list"></div>
+                </div>
+              </div>
             </div>
           </header>
 

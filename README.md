@@ -1,6 +1,6 @@
 # SkillHub
 
-> English | [简体中文](README.zh-CN.md)
+> English | [Français](README.fr.md) | [Deutsch](README.de.md) | [Español](README.es.md) | [Português](README.pt.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md)
 
 A local-first, unified **skills & plugins inventory and cheat-sheet dashboard** for **Antigravity, Codex, and Claude (Desktop & CLI)**.
 
@@ -17,7 +17,7 @@ When you install dozens of plugins and skills across multiple AI coding assistan
 - **Cross-Client Sync Matrix**: Shows whether each capability is enabled across Antigravity, Codex, and Claude, with one-line sync or shared-directory commands for missing clients.
 - **Project Usage & Session Lookup**: Correlates static project configs and local session logs (Antigravity `transcript.jsonl` and Codex `sessions/*.jsonl`) to surface which projects use each asset.
 - **Persistent Personal Notes**: Save custom flags, reminders, and workflow notes locally in `~/.skillhub/user-data.json` with auto-save.
-- **Bilingual UI (English Default)**: Defaults to English and includes a one-click `EN` / `中文` toggle in the top bar.
+- **9-Language UI (English Default)**: Supports English, Français, Deutsch, Español, Português, 日本語, 한국어, 简体中文, and 繁體中文 via the top-bar language selector (persisted locally).
 
 <details>
 <summary>View Asset Detail & Command Cheat-Sheet Screen</summary>
@@ -30,7 +30,16 @@ When you install dozens of plugins and skills across multiple AI coding assistan
 
 ## Installation & Usage
 
-Requires **Node.js `>= 20.0.0`** (Node 22+ recommended) on your machine, or use the `.mcpb` desktop bundle for Claude Desktop.
+Requires **Node.js `>= 20.0.0`** (Node 22+ recommended) on your machine, or use the `.mcpb` desktop bundle for Claude Desktop. The repository ships with a pre-built zero-dependency runtime (`bundle/skillhub-mcp.mjs`), so cloned installs work without running `npm install`.
+
+| Client | Supported | Recommended Install | Local Script Option |
+| :--- | :---: | :--- | :--- |
+| **Antigravity** | ✅ | `git clone` + `node adapters/install.mjs --target antigravity` | `--target antigravity` |
+| **Claude Code (CLI & IDE)** | ✅ | `/plugin marketplace add superwallex/skillhub` → `/plugin install skillhub@superwallex-skillhub` | `--target claude` |
+| **Codex (Desktop & CLI)** | ✅ | `codex plugin marketplace add superwallex/skillhub` → `codex plugin add skillhub@superwallex-skillhub` | `--target codex` |
+| **Claude Desktop** | ✅ | Double-click `rocky-skillhub-mcp.mcpb` from Releases | — |
+
+> **Install all three at once (after cloning)**: run `node adapters/install.mjs --dry-run` to preview target paths, then `node adapters/install.mjs --target all` (automatically creates `.bak-skillhub` backups before editing existing configs).
 
 ### 1. Codex (Desktop & CLI)
 

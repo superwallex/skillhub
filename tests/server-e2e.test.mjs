@@ -68,6 +68,7 @@ test("MCP Server 协议端到端：资源、工具注册、备忘写入与路径
     const readRes = await client.readResource({ uri: "ui://skillhub/board.html" });
     const html = readRes.contents[0]?.text || "";
     assert.ok(html.includes("SkillHub"), "HTML 应包含 SkillHub 标题");
+    assert.ok(html.includes("langPickerBtn"), "HTML 应包含多语言选择器");
     assert.equal(html.includes("<script src="), false, "HTML 不得依赖外部 script CDN");
 
     // 2. 验证工具注册与 _meta.ui / entrypoints
@@ -93,9 +94,24 @@ test("MCP Server 协议端到端：资源、工具注册、备忘写入与路径
       name: "refresh_skillhub",
       arguments: { forceRefresh: false, lang: "zh", persistLang: true },
     });
-    assert.equal(refreshed.structuredContent?.lang, "zh");
+    assert.equal(refreshed.structuredContent?.lang, "zh-CN");
     const matched = refreshed.structuredContent.assets.find((a) => a.id === sampleId);
     assert.equal(matched?.note, "E2E persistent note");
+
+    // 4b. 验证切换为日语、法语与繁体中文
+    const jaRes = await client.callTool({
+      name: "refresh_skillhub",
+      arguments: { forceRefresh: false, lang: "ja", persistLang: true },
+    });
+    assert.equal(jaRes.structuredContent?.lang, "ja");
+    assert.equal(jaRes.structuredContent?.projects?.[0]?.name, "すべてのプロジェクト");
+
+    const twRes = await client.callTool({
+      name: "open_skillhub",
+      arguments: { lang: "zh-TW" },
+    });
+    assert.equal(twRes.structuredContent?.lang, "zh-TW");
+    assert.equal(twRes.structuredContent?.projects?.[0]?.name, "全部專案");
 
     // 5. 验证 open_local_path 拒绝未授权路径
     const badPathRes = await client.callTool({

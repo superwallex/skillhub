@@ -1,6 +1,6 @@
 # SkillHub
 
-> [English](README.md) | 简体中文
+> [English](README.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Español](README.es.md) | [Português](README.pt.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | 简体中文 | [繁體中文](README.zh-TW.md)
 
 面向 **Antigravity、Codex 与 Claude（桌面端 & CLI）** 的纯本地统一技能与插件资产看板。
 
@@ -17,7 +17,7 @@
 - **跨端同步缺口提醒**：直观标注每个插件/技能在 Antigravity、Codex、Claude 的启用状态，并为存在缺口的条目提供补装或共享命令。
 - **项目维度反查与会话跳转**：结合静态配置与本地会话记录统计各项目调用次数；在 Antigravity 内支持直跳当时会话，在 Codex / Claude 内自动降级为复制会话 ID 或打开项目目录。
 - **个人备忘本地持久化**：常用参数与使用笔记自动保存至 `~/.skillhub/user-data.json`。
-- **双语界面（默认英文）**：默认展示英文界面，支持在顶栏一键切换 `中文` / `EN`。
+- **9 国语言界面（默认英文）**：内置英、法、德、西、葡、日、韩、简体中文、繁体中文，通过顶栏语言下拉菜单一键切换并本地持久化。
 
 <details>
 <summary>查看技能详情与口令速查页截图</summary>
@@ -30,7 +30,16 @@
 
 ## 安装与使用
 
-本地运行需安装 **Node.js `>= 20.0.0`**（推荐 Node 22+）；Claude Desktop 可直接使用 `.mcpb` 桌面扩展包安装。
+本地运行需安装 **Node.js `>= 20.0.0`**（推荐 Node 22+）；Claude Desktop 可直接使用 `.mcpb` 桌面扩展包安装。仓库已内置预构建零依赖单文件 `bundle/skillhub-mcp.mjs`，克隆后无需执行 `npm install` 即可直接安装使用。
+
+| 客户端 | 是否支持 | 推荐安装方式 | 本地脚本参数 |
+| :--- | :---: | :--- | :--- |
+| **Antigravity** | ✅ | `git clone` 后运行 `node adapters/install.mjs --target antigravity` | `--target antigravity` |
+| **Claude Code（CLI & IDE）** | ✅ | `/plugin marketplace add superwallex/skillhub` → `/plugin install skillhub@superwallex-skillhub` | `--target claude` |
+| **Codex（桌面端 & CLI）** | ✅ | `codex plugin marketplace add superwallex/skillhub` → `codex plugin add skillhub@superwallex-skillhub` | `--target codex` |
+| **Claude Desktop** | ✅ | 从 Releases 下载 `rocky-skillhub-mcp.mcpb` 双击安装 | — |
+
+> **一次同时安装三端（克隆仓库后）**：先运行 `node adapters/install.mjs --dry-run` 预览目标路径，再执行 `node adapters/install.mjs --target all`（修改已有配置前会自动生成 `.bak-skillhub` 备份）。
 
 ### 1. Codex（桌面端 & CLI）
 

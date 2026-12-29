@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
+import { normalizeLang } from "./i18n.mjs";
 
 const SUMMARIES_CACHE_VERSION = 1;
 const USER_DATA_VERSION = 1;
@@ -49,7 +50,36 @@ export function loadSummariesCache(dataDir = resolveSkillHubDataDir()) {
 }
 
 /**
- * 写入单条 AI 提炼或增量生成的结构化速查缓存（带 mtimeMs / size 校验）。
+ * 生成按语言隔离的摘要缓存键（如 "egm::zh-CN"）。
+ * @param {string} assetId
+ * @param {string} [lang]
+ */
+export function summaryCacheKey(assetId, lang = "en") {
+  return `${String(assetId ?? "").trim()}::${normalizeLang(lang, "en")}`;
+}
+
+/**
+ * 读取指定资产与语言的摘要缓存（优先按语言键查找，兼容旧版无后缀键）。
+ * @param {Record<string, any>} cache
+ * @param {string} assetId
+ * @param {string} [lang]
+ */
+export function getSummaryCacheEntry(cache, assetId, lang = "en") {
+  const entries = cache?.entries;
+  if (!entries || typeof entries !== "object") return undefined;
+  const cleanId = String(assetId ?? "").trim();
+  const normLang = normalizeLang(lang, "en");
+  const scoped = entries[summaryCacheKey(cleanId, normLang)];
+  if (scoped) return scoped;
+
+  const legacy = entries[cleanId];
+  if (!legacy) return undefined;
+  if (!legacy.lang) return normLang === "en" ? legacy : undefined;
+  return normalizeLang(legacy.lang, "en") === normLang ? legacy : undefined;
+}
+
+/**
+ * 写入单条 AI 提炼或增量生成的结构化速查缓存（带 mtimeMs / size 校验与多语言隔离）。
  * @param {string} assetId
  * @param {Record<string, any>} entry
  * @param {string} [dataDir]
@@ -57,15 +87,18 @@ export function loadSummariesCache(dataDir = resolveSkillHubDataDir()) {
 export function saveSummaryCacheEntry(assetId, entry, dataDir = resolveSkillHubDataDir()) {
   const cleanId = String(assetId ?? "").trim();
   if (!cleanId) throw new Error("assetId 不能为空");
+  const normLang = normalizeLang(entry?.lang, "en");
   const cache = loadSummariesCache(dataDir);
-  cache.entries[cleanId] = {
+  const record = {
     ...entry,
+    lang: normLang,
     assetId: cleanId,
     updatedAt: new Date().toISOString(),
   };
+  cache.entries[summaryCacheKey(cleanId, normLang)] = record;
   const filePath = join(dataDir, "summaries-cache.json");
   writeJsonAtomic(filePath, cache);
-  return cache.entries[cleanId];
+  return record;
 }
 
 /**
@@ -99,18 +132,18 @@ export function loadUserData(dataDir = resolveSkillHubDataDir()) {
   }
   return {
     version: USER_DATA_VERSION,
-    lang: parsed.lang === "zh" ? "zh" : "en",
+    lang: normalizeLang(parsed.lang, "en"),
     notes: parsed.notes,
   };
 }
 
 /**
- * 持久化用户的界面语言偏好（"en" | "zh"）。
- * @param {"en" | "zh"} lang
+ * 持久化用户的界面语言偏好（支持 9 种语言，兼容旧值 "zh" -> "zh-CN"）。
+ * @param {string} lang
  * @param {string} [dataDir]
  */
 export function saveUserLang(lang, dataDir = resolveSkillHubDataDir()) {
-  const normalized = lang === "zh" ? "zh" : "en";
+  const normalized = normalizeLang(lang, "en");
   const store = loadUserData(dataDir);
   store.lang = normalized;
   const filePath = join(dataDir, "user-data.json");

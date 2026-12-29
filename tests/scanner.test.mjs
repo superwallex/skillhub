@@ -4,12 +4,16 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import {
+  getSummaryCacheEntry,
   isSummaryCacheValid,
+  loadSummariesCache,
   loadUserData,
   saveAssetNote,
   saveSummaryCacheEntry,
   saveUserLang,
 } from "../shared/cache.mjs";
+import { getBuiltinGuide } from "../shared/builtin-guides.mjs";
+import { normalizeLang, SUPPORTED_LANGS } from "../shared/i18n.mjs";
 import { parseSkillMarkdown, parseTomlMinimal } from "../shared/parsers.mjs";
 import { isSafeHttpUrl, pickSafeConfigFields, redactSensitiveText } from "../shared/sanitize.mjs";
 import { canonicalAssetId, formatGuideMarkdown, scanSkillHub } from "../shared/scanner.mjs";
@@ -198,27 +202,56 @@ test("三端目录扫描、同名合并、项目静态与会话反查", () => {
     assert.match(md, /Quick Prompt:/);
     assert.equal(JSON.stringify(payload).includes("sk-ant-123456"), false);
 
-    // 验证切换中文并持久化
+    // 验证旧别名 "zh" 自动归一化为 "zh-CN" 并持久化
     saveUserLang("zh", dataDir);
     const zhPayload = scanSkillHub({
       paths: { homeDir: home, dataDir },
       forceRefresh: false,
     });
-    assert.equal(zhPayload.lang, "zh");
+    assert.equal(zhPayload.lang, "zh-CN");
     assert.equal(zhPayload.projects[0].name, "全部项目");
     const zhXiao = zhPayload.assets.find((a) => a.id === "xiaoma-director");
     assert.equal(zhXiao?.badgeText, "三端通用");
+
+    // 验证全部 9 种语言均可正常扫描、加载内置速查卡并导出 Markdown
+    const expectedAllProjects = {
+      en: "All Projects",
+      fr: "Tous les projets",
+      de: "Alle Projekte",
+      es: "Todos los proyectos",
+      pt: "Todos os projetos",
+      ja: "すべてのプロジェクト",
+      ko: "전체 프로젝트",
+      "zh-CN": "全部项目",
+      "zh-TW": "全部專案",
+    };
+    for (const code of SUPPORTED_LANGS) {
+      const p = scanSkillHub({ paths: { homeDir: home, dataDir }, lang: code });
+      assert.equal(p.lang, code);
+      assert.equal(p.projects[0].name, expectedAllProjects[code]);
+      const guide = getBuiltinGuide("egm", code);
+      assert.ok(guide && guide.summary.length > 10, `egm guide missing for ${code}`);
+      const exported = formatGuideMarkdown(p, "egm");
+      assert.ok(exported.includes("Elephant-Goldfish Model (EGM)"));
+    }
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
 });
 
-test("增量摘要缓存 mtime/size 校验与个人备忘 CRUD", () => {
+test("多语言归一化、按语言隔离的摘要缓存与个人备忘 CRUD", () => {
+  assert.equal(normalizeLang("zh"), "zh-CN");
+  assert.equal(normalizeLang("zh_Hans"), "zh-CN");
+  assert.equal(normalizeLang("zh-HK"), "zh-TW");
+  assert.equal(normalizeLang("pt-BR"), "pt");
+  assert.equal(normalizeLang("unknown-xx"), "en");
+
   const dataDir = mkdtempSync(join(tmpdir(), "skillhub-cache-test-"));
   try {
-    const saved = saveSummaryCacheEntry(
+    const savedZh = saveSummaryCacheEntry(
       "my-skill",
       {
+        lang: "zh",
         name: "我的测试技能",
         category: "workspace_ops",
         summary: "精简中文摘要",
@@ -228,10 +261,30 @@ test("增量摘要缓存 mtime/size 校验与个人备忘 CRUD", () => {
       },
       dataDir
     );
+    const savedJa = saveSummaryCacheEntry(
+      "my-skill",
+      {
+        lang: "ja",
+        name: "テストスキル",
+        category: "workspace_ops",
+        summary: "日本語サマリー",
+        quickCmd: "テストを実行",
+        sourceMtimeMs: 1700000000000,
+        sourceSize: 512,
+      },
+      dataDir
+    );
 
-    assert.equal(isSummaryCacheValid(saved, 1700000000000, 512), true);
-    assert.equal(isSummaryCacheValid(saved, 1700000000999, 512), false);
-    assert.equal(isSummaryCacheValid(saved, 1700000000000, 513), false);
+    assert.equal(savedZh.lang, "zh-CN");
+    assert.equal(savedJa.lang, "ja");
+    const loadedCache = loadSummariesCache(dataDir);
+    assert.equal(getSummaryCacheEntry(loadedCache, "my-skill", "zh-CN")?.summary, "精简中文摘要");
+    assert.equal(getSummaryCacheEntry(loadedCache, "my-skill", "ja")?.summary, "日本語サマリー");
+    assert.equal(getSummaryCacheEntry(loadedCache, "my-skill", "fr"), undefined);
+
+    assert.equal(isSummaryCacheValid(savedZh, 1700000000000, 512), true);
+    assert.equal(isSummaryCacheValid(savedZh, 1700000000999, 512), false);
+    assert.equal(isSummaryCacheValid(savedZh, 1700000000000, 513), false);
 
     saveAssetNote("my-skill", "测试备注内容", dataDir);
     assert.equal(loadUserData(dataDir).notes["my-skill"].note, "测试备注内容");

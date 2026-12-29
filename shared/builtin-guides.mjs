@@ -1,51 +1,36 @@
 /**
- * 能力分类定义、双语内置速查卡字典（默认英文 en，支持 zh）与自动分类推理
+ * 能力分类定义、九语内置速查卡字典（默认英文 en）与自动分类推理
  */
 
-export const NAV_CATEGORIES_BY_LANG = {
-  en: [
-    { id: "all", label: "All Assets" },
-    { id: "design_review", label: "Design & Review" },
-    { id: "workspace_ops", label: "Workspace & Ops" },
-    { id: "media_content", label: "Media & Social" },
-    { id: "ui_debug", label: "UI & Debugging" },
-  ],
-  zh: [
-    { id: "all", label: "全部资产" },
-    { id: "design_review", label: "方案设计与评审" },
-    { id: "workspace_ops", label: "项目与效率看板" },
-    { id: "media_content", label: "视频与社媒创作" },
-    { id: "ui_debug", label: "界面与页面调试" },
-  ],
-};
+import {
+  getNavCategories,
+  getNavClients,
+  NAV_CATEGORIES_BY_LANG,
+  NAV_CLIENTS_BY_LANG,
+  normalizeLang,
+} from "./i18n.mjs";
+import { GUIDES_DE } from "./locales/guides-de.mjs";
+import { GUIDES_ES } from "./locales/guides-es.mjs";
+import { GUIDES_FR } from "./locales/guides-fr.mjs";
+import { GUIDES_JA } from "./locales/guides-ja.mjs";
+import { GUIDES_KO } from "./locales/guides-ko.mjs";
+import { GUIDES_PT } from "./locales/guides-pt.mjs";
+import { GUIDES_ZH_TW } from "./locales/guides-zh-TW.mjs";
 
-export const NAV_CLIENTS_BY_LANG = {
-  en: [
-    { id: "all", label: "All Clients" },
-    { id: "antigravity", label: "Antigravity" },
-    { id: "codex", label: "Codex" },
-    { id: "claude", label: "Claude" },
-    { id: "shared", label: "Shared (~/.agents)" },
-  ],
-  zh: [
-    { id: "all", label: "全部客户端" },
-    { id: "antigravity", label: "Antigravity" },
-    { id: "codex", label: "Codex" },
-    { id: "claude", label: "Claude" },
-    { id: "shared", label: "三端共享" },
-  ],
-};
+export { getNavCategories, getNavClients, NAV_CATEGORIES_BY_LANG, NAV_CLIENTS_BY_LANG };
 
 export const NAV_CATEGORIES = NAV_CATEGORIES_BY_LANG.en;
 export const NAV_CLIENTS = NAV_CLIENTS_BY_LANG.en;
 
-export function getNavCategories(lang = "en") {
-  return NAV_CATEGORIES_BY_LANG[lang === "zh" ? "zh" : "en"];
-}
-
-export function getNavClients(lang = "en") {
-  return NAV_CLIENTS_BY_LANG[lang === "zh" ? "zh" : "en"];
-}
+const EXTRA_GUIDES_BY_LANG = {
+  fr: GUIDES_FR,
+  de: GUIDES_DE,
+  es: GUIDES_ES,
+  pt: GUIDES_PT,
+  ja: GUIDES_JA,
+  ko: GUIDES_KO,
+  "zh-TW": GUIDES_ZH_TW,
+};
 
 /**
  * 常见高频插件与技能的双语结构化速查卡字典。
@@ -1280,14 +1265,22 @@ export const BUILTIN_GUIDES = {
 };
 
 /**
- * 获取指定语言的内置速查卡条目。
+ * 获取指定语言的内置速查卡条目（支持 9 种语言，兼容旧值 "zh" -> "zh-CN"）。
  * @param {string} id
- * @param {"en" | "zh"} [lang]
+ * @param {string} [lang]
  */
 export function getBuiltinGuide(id, lang = "en") {
   const entry = BUILTIN_GUIDES[id];
   if (!entry) return null;
-  const localized = entry[lang === "zh" ? "zh" : "en"] || entry.en;
+  const code = normalizeLang(lang, "en");
+  let localized;
+  if (code === "en") {
+    localized = entry.en;
+  } else if (code === "zh-CN") {
+    localized = entry.zh || entry.en;
+  } else {
+    localized = EXTRA_GUIDES_BY_LANG[code]?.[id] || entry.en;
+  }
   return {
     category: entry.category,
     repoUrl: entry.repoUrl || "",

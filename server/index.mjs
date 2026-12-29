@@ -11,6 +11,7 @@ import {
   saveSummaryCacheEntry,
   saveUserLang,
 } from "../shared/cache.mjs";
+import { LANG_INPUT_ENUM, normalizeLang } from "../shared/i18n.mjs";
 import { normalizeFsPath } from "../shared/sanitize.mjs";
 import {
   formatGuideMarkdown,
@@ -126,7 +127,10 @@ server.registerTool(
         .optional()
         .describe("Filter by client environment"),
       query: z.string().optional().describe("Search query"),
-      lang: z.enum(["en", "zh"]).optional().describe("UI language (defaults to en)"),
+      lang: z
+        .enum(LANG_INPUT_ENUM)
+        .optional()
+        .describe("UI language: en, fr, de, es, pt, ja, ko, zh-CN, zh-TW (defaults to en; zh maps to zh-CN)"),
     },
     _meta: {
       ui: { resourceUri: APP_URI },
@@ -164,7 +168,10 @@ server.registerTool(
     description: "Re-scan local Antigravity, Codex, Claude, and project directories.",
     inputSchema: {
       forceRefresh: z.boolean().optional().describe("Bypass session index cache and rescan logs"),
-      lang: z.enum(["en", "zh"]).optional().describe("Preferred language (en or zh)"),
+      lang: z
+        .enum(LANG_INPUT_ENUM)
+        .optional()
+        .describe("Preferred language: en, fr, de, es, pt, ja, ko, zh-CN, zh-TW (zh maps to zh-CN)"),
       persistLang: z.boolean().optional().describe("Persist language preference to user-data.json"),
     },
     _meta: {
@@ -256,7 +263,10 @@ server.registerTool(
       "Return plugins and skills that are still using fallback summaries so the assistant can distill clean cheat-sheet guides.",
     inputSchema: {
       limit: z.number().int().min(1).max(50).optional().describe("Max items to return (default 15)"),
-      lang: z.enum(["en", "zh"]).optional().describe("Target language (default en)"),
+      lang: z
+        .enum(LANG_INPUT_ENUM)
+        .optional()
+        .describe("Target language: en, fr, de, es, pt, ja, ko, zh-CN, zh-TW (default en)"),
     },
     _meta: {
       ui: { visibility: ["model"] },
@@ -305,7 +315,10 @@ server.registerTool(
       "Persist a distilled structured cheat-sheet guide into ~/.skillhub/summaries-cache.json with mtime/size validation.",
     inputSchema: {
       assetId: z.string().min(1).describe("Asset ID"),
-      lang: z.enum(["en", "zh"]).optional().describe("Language of this summary (default en)"),
+      lang: z
+        .enum(LANG_INPUT_ENUM)
+        .optional()
+        .describe("Language of this summary: en, fr, de, es, pt, ja, ko, zh-CN, zh-TW (default en)"),
       name: z.string().min(1).describe("Display name"),
       category: z
         .enum(["design_review", "workspace_ops", "media_content", "ui_debug"])
@@ -345,7 +358,7 @@ server.registerTool(
     const { assetId, ...entry } = args;
     const saved = saveSummaryCacheEntry(assetId, {
       ...entry,
-      lang: entry.lang || "en",
+      lang: normalizeLang(entry.lang, "en"),
       manualOverride: entry.manualOverride ?? !entry.sourceMtimeMs,
     });
     return {
@@ -362,7 +375,10 @@ server.registerTool(
     description: "Export a Markdown cheat sheet for the selected asset or all non-built-in assets.",
     inputSchema: {
       assetId: z.string().optional().describe("Optional asset ID; omit to export all"),
-      lang: z.enum(["en", "zh"]).optional().describe("Output language (default en)"),
+      lang: z
+        .enum(LANG_INPUT_ENUM)
+        .optional()
+        .describe("Output language: en, fr, de, es, pt, ja, ko, zh-CN, zh-TW (default en)"),
       writeFile: z.boolean().optional().describe("Write output to ~/.skillhub/latest-guide.md"),
     },
     _meta: {

@@ -8,6 +8,7 @@ import {
   getNavClients,
   inferCategory,
 } from "./builtin-guides.mjs";
+import { getBackendMessages, LANG_META, normalizeLang } from "./i18n.mjs";
 
 let DatabaseSync = null;
 try {
@@ -17,6 +18,7 @@ try {
   DatabaseSync = null;
 }
 import {
+  getSummaryCacheEntry,
   isSummaryCacheValid,
   loadSessionScanCache,
   loadSummariesCache,
@@ -392,10 +394,8 @@ function discoverProjects(paths, codexToml) {
       if (existsSync(join(projSkillsDir, ent.name, "SKILL.md"))) {
         p.staticAssets.push({
           canonicalId: canonicalAssetId(ent.name),
-          source: "Project Skill",
-          sourceZh: "项目私有技能",
-          detail: `Configured project skill under .agents/skills/${ent.name}`,
-          detailZh: `在 .agents/skills/${ent.name} 配置了项目专属技能`,
+          kind: "proj_skill",
+          skillName: ent.name,
         });
       }
     }
@@ -406,10 +406,8 @@ function discoverProjects(paths, codexToml) {
       if (egmMatch) {
         p.staticAssets.push({
           canonicalId: "egm",
-          source: "AGENTS.md",
-          sourceZh: "AGENTS.md",
-          detail: `Configured EGM artifact directory in AGENTS.md: ${egmMatch[1].trim()}`,
-          detailZh: `已在 AGENTS.md 配置文档输出目录：${egmMatch[1].trim()}`,
+          kind: "agents_egm",
+          egmDir: egmMatch[1].trim(),
         });
       }
     }
@@ -418,10 +416,7 @@ function discoverProjects(paths, codexToml) {
     if (claudeMd && /frontend-design/i.test(claudeMd)) {
       p.staticAssets.push({
         canonicalId: "frontend-design",
-        source: "CLAUDE.md",
-        sourceZh: "CLAUDE.md",
-        detail: "Referenced frontend design conventions in CLAUDE.md",
-        detailZh: "在 CLAUDE.md 中引用了界面设计约定",
+        kind: "claude_frontend",
       });
     }
   }
@@ -503,7 +498,7 @@ function collectSessionUsage(
   forceRefresh = false,
   lang = "en"
 ) {
-  const isZh = lang === "zh";
+  const L = getBackendMessages(lang);
   const sessionCache = forceRefresh
     ? { version: 2, files: {} }
     : loadSessionScanCache(paths.dataDir);
@@ -567,9 +562,7 @@ function collectSessionUsage(
         existing.session = sessionId;
         existing.client = clientLabel;
       }
-      existing.detail = isZh
-        ? `历史会话中调用 ${existing.count} 次（最近来自 ${existing.client}）`
-        : `Invoked in ${existing.count} sessions (latest via ${existing.client})`;
+      existing.detail = L.sessionMulti(existing.count, existing.client);
     }
   };
 
@@ -619,9 +612,7 @@ function collectSessionUsage(
         item.convId,
         "Antigravity",
         dateStr,
-        isZh
-          ? `在 Antigravity 会话中调用（${m.hits} 处命中${titlePreview}）`
-          : `Used in Antigravity session (${m.hits} refs${titlePreview})`
+        L.sessionAgySingle(m.hits, titlePreview)
       );
     }
   }
@@ -665,9 +656,7 @@ function collectSessionUsage(
         `codex:${sessId}`,
         "Codex",
         parsed.date,
-        isZh
-          ? `在 Codex 会话中调用（${m.hits} 处命中）`
-          : `Used in Codex session (${m.hits} refs)`
+        L.sessionCodexSingle(m.hits)
       );
     }
   }
@@ -684,10 +673,10 @@ function collectSessionUsage(
 }
 
 /**
- * 自动从扫描数据兜底构建双语结构化速查说明书。
+ * 自动从扫描数据兜底构建多语言结构化速查说明书。
  */
 function buildFallbackGuide(bucket, lang = "en") {
-  const isZh = lang === "zh";
+  const L = getBackendMessages(lang);
   const id = bucket.id;
   const builtin = getBuiltinGuide(id, lang);
   const cached = bucket.cachedSummary;
@@ -696,7 +685,7 @@ function buildFallbackGuide(bucket, lang = "en") {
     cached?.summary ||
     builtin?.summary ||
     bucket.description ||
-    (isZh ? `${bucket.displayName} 本地技能或插件包。` : `Local ${bucket.kind} package: ${bucket.displayName}.`);
+    L.fallbackDesc(bucket.kind, bucket.displayName);
 
   const category =
     cached?.category ||
@@ -708,37 +697,27 @@ function buildFallbackGuide(bucket, lang = "en") {
     const items = [];
     if (bucket.subSkills?.length) {
       for (const sk of bucket.subSkills.slice(0, 8)) {
-        const cmd =
-          sk.commands?.[0] ||
-          (isZh ? `使用 ${sk.id} 处理当前任务` : `Use ${sk.id} for this task`);
+        const cmd = sk.commands?.[0] || L.fallbackUseTask(sk.id);
         items.push({
           title: sk.title || sk.id,
           code: sk.id,
           cmd,
-          desc:
-            sk.description ||
-            (isZh
-              ? "查看所在目录 SKILL.md 获取详细调用规则。"
-              : "See SKILL.md in the local folder for full usage details."),
+          desc: sk.description || L.fallbackSeeSkillMd,
         });
       }
     }
     if (bucket.suggestedPrompts?.length) {
       for (const p of bucket.suggestedPrompts.slice(0, 4)) {
         items.push({
-          title: isZh ? "推荐触发口令" : "Suggested Prompt",
+          title: L.fallbackSuggestedTitle,
           code: id,
           cmd: p,
-          desc: isZh
-            ? "可直接发送给 AI 助手触发该插件核心能力。"
-            : "Send directly to your AI assistant to invoke this plugin.",
+          desc: L.fallbackSuggestedDesc,
         });
       }
     }
     if (!items.length) {
-      const cmd =
-        bucket.commands?.[0] ||
-        (isZh ? `使用 ${id} 协助完成当前任务` : `Use ${id} to assist with the current task`);
+      const cmd = bucket.commands?.[0] || L.fallbackUseAssist(id);
       items.push({
         title: bucket.displayName || id,
         code: id,
@@ -749,12 +728,8 @@ function buildFallbackGuide(bucket, lang = "en") {
     skillGroups = [
       {
         title: bucket.subSkills?.length
-          ? isZh
-            ? `包含能力（${bucket.subSkills.length} 项）`
-            : `Included Skills (${bucket.subSkills.length})`
-          : isZh
-            ? "常用触发指令"
-            : "Common Prompts",
+          ? L.fallbackGroupIncluded(bucket.subSkills.length)
+          : L.fallbackGroupCommon,
         items,
       },
     ];
@@ -764,14 +739,16 @@ function buildFallbackGuide(bucket, lang = "en") {
     cached?.quickCmd ||
     builtin?.quickCmd ||
     skillGroups[0]?.items?.[0]?.cmd ||
-    (isZh ? `使用 ${id} 协助处理当前任务` : `Use ${id} for this task`);
+    L.fallbackUseTask(id);
 
   const tips = [...(cached?.tips || builtin?.tips || bucket.tips || [])];
-  if (bucket.agents?.length && !tips.some((t) => /subagent|子角色/i.test(t))) {
+  if (bucket.agents?.length && !tips.some((t) => /subagent|子角色|サブエージェント|서브에이전트|sous-agent|subagente/i.test(t))) {
+    const listSep = lang === "zh-CN" || lang === "zh-TW" || lang === "ja" ? "、" : ", ";
     tips.push(
-      isZh
-        ? `内置 ${bucket.agents.length} 个独立协作子角色（${bucket.agents.map((a) => a.id).slice(0, 4).join("、")}）。`
-        : `Includes ${bucket.agents.length} built-in subagents (${bucket.agents.map((a) => a.id).slice(0, 4).join(", ")}).`
+      L.fallbackAgentsTip(
+        bucket.agents.length,
+        bucket.agents.map((a) => a.id).slice(0, 4).join(listSep)
+      )
     );
   }
 
@@ -787,12 +764,8 @@ function buildFallbackGuide(bucket, lang = "en") {
       cached?.principleTitle ||
       builtin?.principleTitle ||
       (bucket.sections?.[0]?.heading
-        ? isZh
-          ? `核心功能：${bucket.sections[0].heading}`
-          : `Overview: ${bucket.sections[0].heading}`
-        : isZh
-          ? "核心用途与原理"
-          : "Purpose & Overview"),
+        ? L.fallbackOverviewHeading(bucket.sections[0].heading)
+        : L.fallbackOverviewDefault),
     principleSummary:
       cached?.principleSummary ||
       builtin?.principleSummary ||
@@ -813,60 +786,9 @@ export function scanSkillHub(options = {}) {
   const paths = resolveScanPaths(options.paths);
   const forceRefresh = Boolean(options.forceRefresh);
   const userData = loadUserData(paths.dataDir);
-  const lang = options.lang === "zh" || options.lang === "en" ? options.lang : userData.lang || "en";
-  const isZh = lang === "zh";
-
-  const L = isZh
-    ? {
-        notInstalled: "未安装",
-        disabled: "已禁用",
-        enabled: "已启用",
-        enabledVersion: (v) => `已启用 v${v}`,
-        enabledPrivate: "已启用（私有）",
-        enabledShared: "已启用（共享）",
-        cachedOnly: "已缓存未启用",
-        configuredEnabled: "已在配置中启用",
-        installedNotEnabled: "已安装未启用",
-        builtin: "内置自带",
-        onlyCodexBuiltin: "仅 Codex 内置",
-        onlyAgy: "仅 Antigravity",
-        ready: "已就绪",
-        sharedAll: "三端通用",
-        codexBuiltinBadge: "Codex 内置",
-        agyBuiltinBadge: "AGY 内置",
-        agyOnlyBadge: "AGY 专属",
-        onlyAgyEnabled: "仅 AGY 已启用",
-        codexNotShared: "Codex 未共享",
-        agyNotInstalled: "AGY 未安装",
-        onlyClaudeEnabled: "仅 Claude 已启用",
-        crossGap: "跨端待补齐",
-        allThreeEnabled: "三端已启用",
-      }
-    : {
-        notInstalled: "Not installed",
-        disabled: "Disabled",
-        enabled: "Enabled",
-        enabledVersion: (v) => `Enabled v${v}`,
-        enabledPrivate: "Enabled (Local)",
-        enabledShared: "Enabled (Shared)",
-        cachedOnly: "Cached only",
-        configuredEnabled: "Enabled in config",
-        installedNotEnabled: "Installed (off)",
-        builtin: "Built-in",
-        onlyCodexBuiltin: "Codex built-in",
-        onlyAgy: "AGY only",
-        ready: "Ready",
-        sharedAll: "Shared (3 clients)",
-        codexBuiltinBadge: "Codex Built-in",
-        agyBuiltinBadge: "AGY Built-in",
-        agyOnlyBadge: "AGY Only",
-        onlyAgyEnabled: "AGY Only",
-        codexNotShared: "Codex Missing",
-        agyNotInstalled: "AGY Missing",
-        onlyClaudeEnabled: "Claude Only",
-        crossGap: "Sync Gap",
-        allThreeEnabled: "All 3 Enabled",
-      };
+  const lang = options.lang ? normalizeLang(options.lang, userData.lang || "en") : normalizeLang(userData.lang, "en");
+  const L = getBackendMessages(lang);
+  const meta = LANG_META[lang] || LANG_META.en;
 
   // 1. 读取三端主配置（严格白名单字段）
   const agyConfig = safeReadJson(paths.agyConfigJson);
@@ -1141,10 +1063,9 @@ export function scanSkillHub(options = {}) {
   const pendingSummaryIds = [];
 
   for (const b of bucketList) {
-    const cachedEntry = summariesCache.entries[b.id];
+    const cachedEntry = getSummaryCacheEntry(summariesCache, b.id, lang);
     if (
       cachedEntry &&
-      (!cachedEntry.lang || cachedEntry.lang === lang) &&
       isSummaryCacheValid(cachedEntry, b.sourceMtimeMs, b.sourceSize)
     ) {
       b.cachedSummary = cachedEntry;
@@ -1217,23 +1138,15 @@ export function scanSkillHub(options = {}) {
     if (hasGap) {
       const targetShared = join(paths.sharedSkillsDir, b.id);
       if (b.kind === "skill" && agyOk && b.localPaths[0]) {
-        installCmd = isZh
-          ? `移动或软链至 ${targetShared} 即可让 Antigravity / Codex / Claude 三端共用`
-          : `Move or symlink to ${targetShared} to share across Antigravity, Codex, and Claude`;
+        installCmd = L.syncMoveShared(targetShared);
       } else if (b.id === "egm" && !codexOk) {
         installCmd = "codex plugin marketplace add google/elephant-goldfish-model && codex plugin add egm@egm";
       } else if (!agyOk) {
-        installCmd = isZh
-          ? `将技能目录复制至 ${targetShared} 即可在 Antigravity 中同步生效`
-          : `Copy or symlink this skill to ${targetShared} to enable it in Antigravity`;
+        installCmd = L.syncCopyAgy(targetShared);
       } else if (!codexOk) {
-        installCmd = isZh
-          ? `在 Codex 中安装或将技能软链至 ${targetShared}`
-          : `Install in Codex or symlink to ${targetShared}`;
+        installCmd = L.syncInstallCodex(targetShared);
       } else if (!claudeOk) {
-        installCmd = isZh
-          ? `将技能共享至 ${targetShared} 或在 Claude 设置中启用对应插件`
-          : `Share under ${targetShared} or enable the plugin in Claude settings`;
+        installCmd = L.syncEnableClaude(targetShared);
       }
     }
 
@@ -1242,12 +1155,24 @@ export function scanSkillHub(options = {}) {
     for (const p of projectList) {
       const hitStatic = p.staticAssets.find((sa) => sa.canonicalId === b.id);
       if (hitStatic) {
+        let staticSource = "AGENTS.md";
+        let staticDetail = "";
+        if (hitStatic.kind === "proj_skill") {
+          staticSource = L.projStaticSkillSource;
+          staticDetail = L.projStaticSkillDetail(hitStatic.skillName);
+        } else if (hitStatic.kind === "agents_egm") {
+          staticSource = "AGENTS.md";
+          staticDetail = L.projStaticEgmDetail(hitStatic.egmDir);
+        } else if (hitStatic.kind === "claude_frontend") {
+          staticSource = "CLAUDE.md";
+          staticDetail = L.projStaticClaudeDetail;
+        }
         projectsRecord[p.id] = {
           date: p.lastActive ? p.lastActive.slice(0, 10) : new Date().toISOString().slice(0, 10),
-          detail: isZh ? hitStatic.detailZh || hitStatic.detail : hitStatic.detail,
+          detail: staticDetail,
           session: "",
           projectRoot: p.root,
-          source: isZh ? hitStatic.sourceZh || hitStatic.source : hitStatic.source,
+          source: staticSource,
         };
       }
     }
@@ -1257,7 +1182,7 @@ export function scanSkillHub(options = {}) {
         const projObj = projectList.find((x) => x.id === projId);
         const existing = projectsRecord[projId];
         if (existing) {
-          existing.detail = `${existing.detail}${isZh ? "；" : "; "}${info.detail}`;
+          existing.detail = `${existing.detail}${meta.semi}${info.detail}`;
           if (info.date > existing.date) existing.date = info.date;
           existing.session = info.session;
           existing.client = info.client;
@@ -1280,50 +1205,31 @@ export function scanSkillHub(options = {}) {
     else if (b.kind === "plugin") slugParts.push(b.id);
     else if (primaryLocalPath) slugParts.push(displayFsPath(primaryLocalPath).replace(displayFsPath(paths.homeDir), "~"));
     if (b.subSkills.length) {
-      slugParts.push(isZh ? `${b.subSkills.length} 技能` : `${b.subSkills.length} skills`);
+      slugParts.push(L.slugSkills(b.subSkills.length));
     }
     if (b.agents.length) {
-      slugParts.push(isZh ? `${b.agents.length} 评审角色` : `${b.agents.length} agents`);
+      slugParts.push(L.slugAgents(b.agents.length));
     }
 
     const metaLeft =
       b.kind === "plugin"
-        ? isZh
-          ? `插件 · ${b.version ? `v${b.version}` : b.isBuiltin ? "内置" : "本地"}`
-          : `Plugin · ${b.version ? `v${b.version}` : b.isBuiltin ? "Built-in" : "Local"}`
-        : isZh
-          ? `技能 · ${b.shared ? "三端共享" : b.isBuiltin ? "内置自带" : "私有目录"}`
-          : `Skill · ${b.shared ? "Shared" : b.isBuiltin ? "Built-in" : "Local"}`;
+        ? L.metaPlugin(b.version, b.isBuiltin)
+        : L.metaSkill(b.shared, b.isBuiltin);
 
     const metaRight =
       projectCount > 0
-        ? isZh
-          ? `${projectCount} 个项目在用`
-          : `${projectCount} ${projectCount === 1 ? "project" : "projects"}`
+        ? L.metaProjects(projectCount)
         : b.shared
-          ? isZh
-            ? "三端通用"
-            : "Cross-client"
+          ? L.metaCrossClient
           : isClientExclusive
-            ? isZh
-              ? "局部工具"
-              : "Client utility"
-            : isZh
-              ? "待项目引用"
-              : "Unused";
+            ? L.metaClientUtility
+            : L.metaUnused;
 
     assets.push({
       id: b.id,
       category: guide.category,
       kind: b.kind,
-      kindLabel:
-        b.kind === "plugin"
-          ? isZh
-            ? "插件包"
-            : "Plugin"
-          : isZh
-            ? "独立技能"
-            : "Skill",
+      kindLabel: b.kind === "plugin" ? L.kindPlugin : L.kindSkill,
       name: guide.name,
       slug: slugParts.join(" · ") || b.id,
       metaLeft,
@@ -1357,7 +1263,7 @@ export function scanSkillHub(options = {}) {
     if (projDiff !== 0) return projDiff;
     if (a.hasCustomSummary !== b.hasCustomSummary) return a.hasCustomSummary ? -1 : 1;
     if (a.kind !== b.kind) return a.kind === "plugin" ? -1 : 1;
-    return a.name.localeCompare(b.name, isZh ? "zh-CN" : "en");
+    return a.name.localeCompare(b.name, meta.locale);
   });
 
   // 组装项目下拉列表
@@ -1374,7 +1280,7 @@ export function scanSkillHub(options = {}) {
   });
 
   const projects = [
-    { id: "all", name: isZh ? "全部项目" : "All Projects", root: "", count: assets.length },
+    { id: "all", name: L.allProjects, root: "", count: assets.length },
     ...projectList.map((p) => ({
       id: p.id,
       name: p.name,
@@ -1414,24 +1320,14 @@ export function scanSkillHub(options = {}) {
  */
 export function formatSkillHubSummaryText(payload) {
   const c = payload.counts;
-  const isZh = payload.lang === "zh";
-  if (isZh) {
-    return [
-      `SkillHub 本地三端资产盘点完成（共 ${c.total} 项：插件 ${c.plugins} · 技能 ${c.skills} · 三端共享 ${c.shared} · 跨端待同步 ${c.gaps}）`,
-      `- 客户端分布：Antigravity ${c.antigravity} · Codex ${c.codex} · Claude ${c.claude}`,
-      `- 已索引本地项目：${Math.max(0, (payload.projects?.length || 1) - 1)} 个`,
-      payload.pendingSummaryIds?.length
-        ? `- 尚有 ${payload.pendingSummaryIds.length} 项使用兜底摘要，可调用 list_pending_summaries 与 save_skillhub_summary 批量提炼。`
-        : "- 所有常用插件与技能已具备结构化速查说明。",
-    ].join("\n");
-  }
+  const L = getBackendMessages(payload.lang);
   return [
-    `SkillHub inventory ready (${c.total} items: ${c.plugins} plugins, ${c.skills} skills, ${c.shared} shared, ${c.gaps} sync gaps)`,
-    `- Clients: Antigravity ${c.antigravity} · Codex ${c.codex} · Claude ${c.claude}`,
-    `- Indexed local projects: ${Math.max(0, (payload.projects?.length || 1) - 1)}`,
+    L.summaryHeadline(c),
+    L.summaryClients(c),
+    L.summaryProjects(Math.max(0, (payload.projects?.length || 1) - 1)),
     payload.pendingSummaryIds?.length
-      ? `- ${payload.pendingSummaryIds.length} items are using fallback summaries; run list_pending_summaries and save_skillhub_summary to refine them.`
-      : "- All primary plugins and skills have structured cheat-sheet guides.",
+      ? L.summaryPending(payload.pendingSummaryIds.length)
+      : L.summaryAllStructured,
   ].join("\n");
 }
 
@@ -1439,28 +1335,18 @@ export function formatSkillHubSummaryText(payload) {
  * 导出单个资产或全量资产的 Markdown 速查文本。
  */
 export function formatGuideMarkdown(payload, assetId = "") {
-  const isZh = payload.lang === "zh";
+  const L = getBackendMessages(payload.lang);
   const targets = assetId
     ? payload.assets.filter((a) => a.id === assetId)
     : payload.assets.filter((a) => !a.isBuiltin);
-  const lines = isZh
-    ? [`# SkillHub 速查手册`, `> 导出时间：${payload.generatedAt}`, ""]
-    : [`# SkillHub Cheat Sheet`, `> Exported at: ${payload.generatedAt}`, ""];
+  const lines = [L.mdTitle, L.mdExportedAt(payload.generatedAt), ""];
   for (const item of targets) {
     lines.push(`## ${item.name}`);
-    lines.push(isZh ? `- 常用口令：\`${item.quickCmd}\`` : `- Quick Prompt: \`${item.quickCmd}\``);
-    lines.push(
-      isZh
-        ? `- 本地路径：\`${item.localPath || "无"}\``
-        : `- Local Path: \`${item.localPath || "N/A"}\``
-    );
-    lines.push(
-      isZh
-        ? `- 三端状态：${item.clients.map((c) => `${c.name}(${c.label})`).join(" | ")}`
-        : `- Client Status: ${item.clients.map((c) => `${c.name} (${c.label})`).join(" | ")}`
-    );
+    lines.push(L.mdQuickPrompt(item.quickCmd));
+    lines.push(L.mdLocalPath(item.localPath));
+    lines.push(L.mdClientStatus(item.clients.map((c) => `${c.name} (${c.label})`).join(" | ")));
     if (item.installCmd) {
-      lines.push(isZh ? `- 补装/共享命令：\`${item.installCmd}\`` : `- Sync Tip: \`${item.installCmd}\``);
+      lines.push(L.mdSyncTip(item.installCmd));
     }
     lines.push("", item.summary, "");
   }

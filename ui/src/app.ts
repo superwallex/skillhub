@@ -3,8 +3,13 @@ import {
   applyDocumentTheme,
   applyHostStyleVariables,
 } from "@modelcontextprotocol/ext-apps";
-
-type LangCode = "en" | "zh";
+import {
+  LANG_OPTION_MAP,
+  LANG_OPTIONS,
+  normalizeLang,
+  UI_I18N,
+  type LangCode,
+} from "./i18n";
 
 interface ClientStatus {
   key: "antigravity" | "codex" | "claude";
@@ -102,177 +107,6 @@ interface SkillHubPayload {
   };
 }
 
-const I18N: Record<LangCode, Record<string, string>> = {
-  en: {
-    docTitle: "SkillHub · Skills & Plugins Hub",
-    navCategories: "Categories",
-    navClients: "Clients",
-    sidebarSyncTitle: "Local Sync Active",
-    sidebarSyncSub: "AGY · Codex · Claude",
-    navBtn: "Menu",
-    backBtn: "Back",
-    defaultHeaderTitle: "Skills & Plugins",
-    matchedSuffix: "matched",
-    projectLabel: "Project:",
-    allProjects: "All Projects",
-    projSearchPlaceholder: "Search projects...",
-    projEmpty: "No matching projects",
-    refreshBtn: "Refresh",
-    syncGapBtn: "Sync Gaps",
-    exportBtn: "Export",
-    langToggleLabel: "中文",
-    langToggleTitle: "Switch to Chinese",
-    statRegistry: "Local Registry",
-    stat3Clients: "3 Clients",
-    statItemsUnit: "items",
-    statPlugins: "Plugins",
-    statSkills: "Skills",
-    statIndexed: "Indexed",
-    statShared: "Cross-Client Shared",
-    statPlugPlay: "Plug-and-play",
-    statActiveProj: "Active Projects",
-    statConfigLogs: "Config & Logs",
-    statNoProj: "No projects detected",
-    statProjHint: "Filter by project at top right",
-    statGaps: "Sync Gaps",
-    statStatusCheck: "Status check",
-    statAllSynced: "All synced",
-    statOnlyGaps: "View gaps",
-    pillAll: "All",
-    pillPlugins: "Plugins",
-    pillSkills: "Skills",
-    pillGaps: "Has Gaps",
-    gridSearchPlaceholder: "Filter plugins, skills, commands, or projects...",
-    quickPromptTag: "Quick Prompt",
-    copyPromptBtn: "Copy",
-    openGuideBtn: "Open Guide →",
-    openCardBtn: "Open →",
-    emptyGrid: "No matching skills or plugins. Try clearing filters.",
-    repoLink: "GitHub Repo",
-    openFolderBtn: "Open Folder",
-    copyPathBtn: "Copy Path",
-    syncTipLabel: "Cross-client tip:",
-    copyBtn: "Copy",
-    tabGuide: "Usage & Commands",
-    tabProjects: "Used in Projects",
-    tabNotes: "Tips & Notes",
-    copyCmdBtn: "Copy Prompt",
-    jumpSessionBtn: "Open Session",
-    copySessionBtn: "Copy Session ID",
-    openProjBtn: "Open Project",
-    emptyProjects: "No static config or session usage found for this project filter.",
-    tipsHeading: "Practical Tips",
-    emptyTips: "No additional notes.",
-    notesHeading: "Personal Notes",
-    noteSaving: "Saving...",
-    noteSaved: "Saved",
-    noteError: "Save failed",
-    noteAutoHint: "Auto-saved on input",
-    notePlaceholder: "Record preferred flags, constraints, or quick reminders...",
-    footerReady: "Ready",
-    footerLocalDirs: "Local dirs:",
-    footerScannedAt: "Scanned",
-    loadingMsg: "Indexing skills and plugins across clients...",
-    loadingRescan: "Scanning local plugins and skills...",
-    standaloneMsg: "Standalone preview mode (no active desktop host connection).",
-    toastCopied: "Copied to clipboard",
-    toastCopyFailed: "Copy failed; please copy manually",
-    toastCopiedPrompt: "Copied quick prompt",
-    toastCopiedPath: "Copied local path",
-    toastCopiedCmd: "Copied command to clipboard",
-    toastRefreshed: "Updated local asset and project index",
-    toastRefreshFail: "Refresh failed; please try again",
-    toastOpenedFolder: "Opened folder in file explorer",
-    toastSentSession: "Sent session link to conversation",
-    toastExported: "Exported selected item cheat sheet",
-    toastLangSwitched: "Switched to English",
-  },
-  zh: {
-    docTitle: "SkillHub · 技能与插件看板",
-    navCategories: "能力分类",
-    navClients: "客户端环境",
-    sidebarSyncTitle: "三端本地同步中",
-    sidebarSyncSub: "AGY · Codex · Claude",
-    navBtn: "目录",
-    backBtn: "返回列表",
-    defaultHeaderTitle: "插件与技能总览",
-    matchedSuffix: "项匹配",
-    projectLabel: "项目：",
-    allProjects: "全部项目",
-    projSearchPlaceholder: "搜索项目名...",
-    projEmpty: "无匹配项目",
-    refreshBtn: "刷新扫描",
-    syncGapBtn: "跨端缺口",
-    exportBtn: "导出速查",
-    langToggleLabel: "EN",
-    langToggleTitle: "Switch to English",
-    statRegistry: "本地资产库",
-    stat3Clients: "3 个客户端",
-    statItemsUnit: "项",
-    statPlugins: "插件",
-    statSkills: "技能",
-    statIndexed: "索引正常",
-    statShared: "跨端共享",
-    statPlugPlay: "三端即插即用",
-    statActiveProj: "活跃项目覆盖",
-    statConfigLogs: "配置与历史",
-    statNoProj: "暂未发现项目配置",
-    statProjHint: "点击右上角项目列表筛选",
-    statGaps: "跨端待同步",
-    statStatusCheck: "检查状态",
-    statAllSynced: "三端均已同步",
-    statOnlyGaps: "只看缺口",
-    pillAll: "全部",
-    pillPlugins: "插件包",
-    pillSkills: "独立技能",
-    pillGaps: "跨端有缺口",
-    gridSearchPlaceholder: "筛选插件、技能、命令或项目...",
-    quickPromptTag: "常用口令",
-    copyPromptBtn: "复制口令",
-    openGuideBtn: "查看使用手册 →",
-    openCardBtn: "打开 →",
-    emptyGrid: "没有匹配的技能或插件，请调整筛选条件。",
-    repoLink: "GitHub 仓库",
-    openFolderBtn: "打开目录",
-    copyPathBtn: "复制本地路径",
-    syncTipLabel: "跨端同步提示：",
-    copyBtn: "复制",
-    tabGuide: "使用指南与全部命令",
-    tabProjects: "哪些项目在使用",
-    tabNotes: "实用贴士与个人备忘",
-    copyCmdBtn: "复制口令",
-    jumpSessionBtn: "打开当时会话",
-    copySessionBtn: "复制会话 ID",
-    openProjBtn: "打开项目目录",
-    emptyProjects: "当前筛选项目下暂无静态配置或历史调用记录。",
-    tipsHeading: "实用小贴士",
-    emptyTips: "暂无额外注意事项。",
-    notesHeading: "个人使用备忘",
-    noteSaving: "保存中...",
-    noteSaved: "已自动保存",
-    noteError: "保存失败",
-    noteAutoHint: "输入后自动保存",
-    notePlaceholder: "记录常用参数、适用边界或个人顺手指令...",
-    footerReady: "已就绪",
-    footerLocalDirs: "本地目录：",
-    footerScannedAt: "扫描于",
-    loadingMsg: "正在索引三端技能与插件...",
-    loadingRescan: "正在扫描本地三端插件与技能...",
-    standaloneMsg: "当前在独立浏览器预览模式，暂无服务端实时数据。",
-    toastCopied: "已复制到剪贴板",
-    toastCopyFailed: "复制失败，请手动选中复制",
-    toastCopiedPrompt: "已复制首选口令",
-    toastCopiedPath: "已复制本地路径",
-    toastCopiedCmd: "已复制命令到剪贴板",
-    toastRefreshed: "已更新本地插件与项目使用记录",
-    toastRefreshFail: "刷新扫描失败，请稍后重试",
-    toastOpenedFolder: "已在系统文件管理器中打开目录",
-    toastSentSession: "已在对话中发送会话定位入口",
-    toastExported: "已导出当前选中项速查文本",
-    toastLangSwitched: "已切换为中文界面",
-  },
-};
-
 const app = new App({ name: "SkillHub", version: "1.0.0" }, {});
 
 let payload: SkillHubPayload | null = null;
@@ -295,11 +129,12 @@ const state = {
   viewMode: "grid" as "grid" | "detail",
   detailTab: "guide" as "guide" | "projects" | "notes",
   dropdownOpen: false,
+  langDropdownOpen: false,
   projectSearch: "",
 };
 
 function t(key: string): string {
-  return I18N[state.lang]?.[key] ?? I18N.en[key] ?? key;
+  return UI_I18N[state.lang]?.[key] ?? UI_I18N.en[key] ?? key;
 }
 
 function $(id: string): HTMLElement | null {
@@ -405,8 +240,29 @@ function matchesAsset(item: AssetItem): boolean {
   return true;
 }
 
+function renderLangPicker() {
+  const opt = LANG_OPTION_MAP[state.lang] || LANG_OPTION_MAP.en;
+  const btn = $("langPickerBtn");
+  const textEl = $("langPickerText");
+  if (btn) btn.title = t("langBtnTitle");
+  if (textEl) textEl.textContent = opt.shortLabel;
+
+  const listEl = $("langDropdownList");
+  if (!listEl) return;
+  listEl.innerHTML = LANG_OPTIONS.map((item) => {
+    const active = item.code === state.lang;
+    return `
+      <button type="button" data-pick-lang="${escapeHtml(item.code)}" class="proj-option ${active ? "is-active" : ""}" ${active ? 'aria-current="true"' : ""}>
+        <span class="truncate">${escapeHtml(item.label)}</span>
+        <span class="mono lang-code-tag">${escapeHtml(item.code)}</span>
+      </button>
+    `;
+  }).join("");
+}
+
 function renderChromeText() {
-  document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
+  const opt = LANG_OPTION_MAP[state.lang] || LANG_OPTION_MAP.en;
+  document.documentElement.lang = opt.htmlLang;
   document.title = t("docTitle");
 
   const setText = (id: string, val: string) => {
@@ -424,11 +280,7 @@ function renderChromeText() {
   setText("syncCheckBtn", t("syncGapBtn"));
   setText("copyGuideBtn", t("exportBtn"));
 
-  const langBtn = $("langToggleBtn");
-  if (langBtn) {
-    langBtn.textContent = t("langToggleLabel");
-    langBtn.title = t("langToggleTitle");
-  }
+  renderLangPicker();
   const projSearch = $("projectSearchInput") as HTMLInputElement | null;
   if (projSearch) projSearch.placeholder = t("projSearchPlaceholder");
 }
@@ -741,7 +593,8 @@ function renderDetailWorkspace() {
       ? projEntries
       : projEntries.filter(([name]) => name === state.projectId);
 
-  const sepChar = state.lang === "zh" ? "：" : ": ";
+  const langOpt = LANG_OPTION_MAP[state.lang] || LANG_OPTION_MAP.en;
+  const sepChar = langOpt.colonSep;
   const clientsBar = item.clients
     .map(
       (c) => `
@@ -907,10 +760,9 @@ function renderDetailWorkspace() {
     `;
   }
 
-  const projTabTitle =
-    state.lang === "zh"
-      ? `${t("tabProjects")}（${visibleProjects.length}）`
-      : `${t("tabProjects")} (${visibleProjects.length})`;
+  const projTabTitle = langOpt.cjkParens
+    ? `${t("tabProjects")}（${visibleProjects.length}）`
+    : `${t("tabProjects")} (${visibleProjects.length})`;
 
   const tabsBar = `
     <div class="omni-card detail-tabs-card">
@@ -1006,8 +858,8 @@ async function handleRefresh(forceRefresh = false, overrideLang?: LangCode, pers
     });
     if (res?.structuredContent) {
       payload = res.structuredContent as SkillHubPayload;
-      if (payload.lang === "en" || payload.lang === "zh") {
-        state.lang = payload.lang;
+      if (payload.lang) {
+        state.lang = normalizeLang(payload.lang, state.lang);
       }
       isLoading = false;
       render();
@@ -1050,10 +902,10 @@ async function handleOpenSession(sessionId: string, projectName: string) {
   const caps: any = app.getHostCapabilities?.() || {};
   if (caps.message) {
     try {
-      const msgText =
-        state.lang === "zh"
-          ? `请定位并打开与「${projectName}」相关的历史会话：[会话 ${sessionId.slice(0, 8)}](conversation://${sessionId})`
-          : `Locate and open session for "${projectName}": [Session ${sessionId.slice(0, 8)}](conversation://${sessionId})`;
+      const msgText = t("sessionJumpPrompt")
+        .replaceAll("{project}", projectName)
+        .replaceAll("{shortId}", sessionId.slice(0, 8))
+        .replaceAll("{sessionId}", sessionId);
       await app.sendMessage({
         role: "user",
         content: [{ type: "text", text: msgText }],
@@ -1070,18 +922,18 @@ async function handleOpenSession(sessionId: string, projectName: string) {
 async function handleExportGuide() {
   if (!payload) return;
   const selected = payload.assets.find((a) => a.id === state.selectedId);
+  const langOpt = LANG_OPTION_MAP[state.lang] || LANG_OPTION_MAP.en;
+  const sep = langOpt.colonSep;
   const text = selected
-    ? state.lang === "zh"
-      ? `${selected.name}\n常用口令：${selected.quickCmd}\n本地路径：${selected.localPath}\n三端状态：${selected.clients.map((c) => `${c.name}(${c.label})`).join(" | ")}`
-      : `${selected.name}\nQuick Prompt: ${selected.quickCmd}\nLocal Path: ${selected.localPath}\nClients: ${selected.clients.map((c) => `${c.name} (${c.label})`).join(" | ")}`
-    : `SkillHub: ${payload.counts.total} items`;
+    ? `${selected.name}\n${t("exportQuickPromptLabel")}${sep}${selected.quickCmd}\n${t("exportLocalPathLabel")}${sep}${selected.localPath}\n${t("exportClientsLabel")}${sep}${selected.clients.map((c) => `${c.name} (${c.label})`).join(" | ")}`
+    : `SkillHub: ${payload.counts.total} ${t("statItemsUnit")}`;
   await copyText(text, t("toastExported"));
 }
 
 function applyIncomingPayload(incoming: SkillHubPayload) {
   payload = incoming;
-  if (incoming.lang === "en" || incoming.lang === "zh") {
-    state.lang = incoming.lang;
+  if (incoming.lang) {
+    state.lang = normalizeLang(incoming.lang, state.lang);
   }
   isLoading = false;
   const initF = incoming.initialFilter;
@@ -1131,6 +983,17 @@ document.addEventListener("click", (ev) => {
     state.dropdownOpen = false;
     $("projectDropdown")?.classList.add("hidden");
     render();
+    return;
+  }
+
+  const pickLangBtn = target.closest("[data-pick-lang]") as HTMLElement | null;
+  if (pickLangBtn) {
+    const nextLang = normalizeLang(pickLangBtn.dataset.pickLang, state.lang);
+    state.langDropdownOpen = false;
+    $("langDropdown")?.classList.add("hidden");
+    if (nextLang !== state.lang) {
+      void handleRefresh(false, nextLang, true);
+    }
     return;
   }
 
@@ -1230,9 +1093,26 @@ document.addEventListener("click", (ev) => {
     state.dropdownOpen = false;
     $("projectDropdown")?.classList.add("hidden");
   }
+  if (state.langDropdownOpen && !target.closest("#langPickerWrap")) {
+    state.langDropdownOpen = false;
+    $("langDropdown")?.classList.add("hidden");
+  }
   if (mobileNavOpen && !target.closest("#omniSidebar") && !target.closest("#mobileNavToggle")) {
     mobileNavOpen = false;
     $("omniSidebar")?.setAttribute("data-mobile-open", "false");
+  }
+});
+
+document.addEventListener("keydown", (ev) => {
+  if (ev.key === "Escape") {
+    if (state.dropdownOpen) {
+      state.dropdownOpen = false;
+      $("projectDropdown")?.classList.add("hidden");
+    }
+    if (state.langDropdownOpen) {
+      state.langDropdownOpen = false;
+      $("langDropdown")?.classList.add("hidden");
+    }
   }
 });
 
@@ -1260,6 +1140,8 @@ $("mobileNavToggle")?.addEventListener("click", (e) => {
 
 $("projectPickerBtn")?.addEventListener("click", (e) => {
   e.stopPropagation();
+  state.langDropdownOpen = false;
+  $("langDropdown")?.classList.add("hidden");
   state.dropdownOpen = !state.dropdownOpen;
   $("projectDropdown")?.classList.toggle("hidden", !state.dropdownOpen);
   if (state.dropdownOpen) ($("projectSearchInput") as HTMLInputElement | null)?.focus();
@@ -1284,9 +1166,12 @@ $("copyGuideBtn")?.addEventListener("click", () => {
   void handleExportGuide();
 });
 
-$("langToggleBtn")?.addEventListener("click", () => {
-  const nextLang: LangCode = state.lang === "en" ? "zh" : "en";
-  void handleRefresh(false, nextLang, true);
+$("langPickerBtn")?.addEventListener("click", (e) => {
+  e.stopPropagation();
+  state.dropdownOpen = false;
+  $("projectDropdown")?.classList.add("hidden");
+  state.langDropdownOpen = !state.langDropdownOpen;
+  $("langDropdown")?.classList.toggle("hidden", !state.langDropdownOpen);
 });
 
 app.ontoolinput = () => {

@@ -12,6 +12,6 @@ Call `open_skillhub` to launch the unified dashboard for Antigravity, Codex, and
 
 ## Common Workflows
 
-1. **Open Dashboard**: Call `open_skillhub` (optionally pass `project`, `category`, `client`, `query`, or `lang: "en" | "zh"`).
+1. **Open Dashboard**: Call `open_skillhub` (optionally pass `project`, `category`, `client`, `query`, or `lang: "en" | "fr" | "de" | "es" | "pt" | "ja" | "ko" | "zh-CN" | "zh-TW"`).
 2. **Summarize Fallback Guides**: When asked to refine guides, call `list_pending_summaries` and persist concise structured cheat sheets via `save_skillhub_summary`.
 3. **Export Cheat Sheet**: Call `export_skillhub_guide` to output a Markdown reference.

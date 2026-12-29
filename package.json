@@ -31,14 +31,21 @@
   "files": [
     "bundle/skillhub-mcp.mjs",
     "README.md",
+    "README.fr.md",
+    "README.de.md",
+    "README.es.md",
+    "README.pt.md",
+    "README.ja.md",
+    "README.ko.md",
     "README.zh-CN.md",
+    "README.zh-TW.md",
     "LICENSE"
   ],
   "engines": {
     "node": ">=20.0.0"
   },
   "scripts": {
-    "lint": "tsc --noEmit && node --check shared/sanitize.mjs && node --check shared/parsers.mjs && node --check shared/cache.mjs && node --check shared/builtin-guides.mjs && node --check shared/scanner.mjs && node --check server/index.mjs && node --check adapters/install.mjs && node --check scripts/build-ui.mjs && node --check scripts/build-bundle.mjs && node --check scripts/build-mcpb.mjs",
+    "lint": "tsc --noEmit && node --check shared/sanitize.mjs && node --check shared/parsers.mjs && node --check shared/i18n.mjs && node --check shared/cache.mjs && node --check shared/locales/guides-fr.mjs && node --check shared/locales/guides-de.mjs && node --check shared/locales/guides-es.mjs && node --check shared/locales/guides-pt.mjs && node --check shared/locales/guides-ja.mjs && node --check shared/locales/guides-ko.mjs && node --check shared/locales/guides-zh-TW.mjs && node --check shared/builtin-guides.mjs && node --check shared/scanner.mjs && node --check server/index.mjs && node --check adapters/install.mjs && node --check scripts/build-ui.mjs && node --check scripts/build-bundle.mjs && node --check scripts/build-mcpb.mjs",
     "build:ui": "node scripts/build-ui.mjs",
     "build:bundle": "node scripts/build-bundle.mjs",
     "build:mcpb": "node scripts/build-mcpb.mjs",
